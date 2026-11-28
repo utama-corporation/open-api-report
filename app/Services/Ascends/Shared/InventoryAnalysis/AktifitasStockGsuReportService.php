@@ -85,6 +85,11 @@ class AktifitasStockGsuReportService
             }
 
             $category = trim((string) ($node->Item_x0020_Category ?? ''));
+
+            // Sparepart tidak ikut ditampilkan di laporan.
+            if (strtoupper($category) === 'SPAREPART') {
+                continue;
+            }
             $familyName = trim((string) ($node->Item_x0020_Family_x0020_Name ?? ''));
 
             $beginning = (float) ($node->Beginning ?? 0);
@@ -312,8 +317,10 @@ class AktifitasStockGsuReportService
         $start = self::parseDate($filters['start_date'] ?? '');
         $end = self::parseDate($filters['end_date'] ?? '');
 
+        // Ascend tidak mengirim tanggal untuk report ini: pakai awal bulan s/d hari ini.
         if ($start === null && $end === null) {
-            return '';
+            $end = Carbon::now();
+            $start = $end->copy()->startOfMonth();
         }
 
         $start ??= $end?->copy();
@@ -323,7 +330,7 @@ class AktifitasStockGsuReportService
             return '';
         }
 
-        return 'Dari '.$start->locale('id')->translatedFormat('d-M-y').' Sampai '.$end->locale('id')->translatedFormat('d-M-y');
+        return 'Dari '.$start->locale('id')->translatedFormat('d-M-y').' s/d '.$end->locale('id')->translatedFormat('d-M-y');
     }
 
     private static function parseDate(string $value): ?Carbon

@@ -106,6 +106,12 @@
             white-space: nowrap;
         }
 
+        .low-stock {
+            color: #9c111d;
+            font-weight: bold;
+            font-style: italic;
+        }
+
         .empty-row td {
             text-align: center;
             font-style: italic;
@@ -120,8 +126,7 @@
             font-weight: bold;
             font-size: 11px;
             padding: 3px 4px;
-            background: #b0b8c9;
-            border-top: 2px solid #000;
+            border-top: 1px solid #000;
             border-bottom: 1px solid #000;
         }
 
@@ -139,24 +144,21 @@
             font-weight: bold;
             border-top: 1px solid #000;
             border-bottom: 1px solid #000;
-            font-size: 11px;
-            background: #dde3ec;
+            font-size: 10px;
         }
 
         .category-subtotal td {
             font-weight: bold;
-            border-top: 2px solid #000;
-            border-bottom: 2px solid #000;
-            font-size: 11px;
-            background: #c6cedc;
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+            font-size: 10px;
         }
 
         .grand-total td {
             font-weight: bold;
-            border-top: 2px solid #000;
-            border-bottom: 2px solid #000;
-            font-size: 11px;
-            background: #a8b3c8;
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+            font-size: 10px;
         }
     </style>
 </head>
@@ -171,7 +173,7 @@
         $headerCompany = trim((string) ($company ?? $reportData['company'] ?? ''));
         $headerTitle = trim((string) ($title ?? $reportData['title'] ?? $fallbackTitle ?? ''));
         $headerSubtitle = trim((string) ($reportData['period_label'] ?? ''));
-        $svc = \App\Services\Ascends\Shared\Analysis\AktifitasStockGsuReportService::class;
+        $svc = \App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockGsuReportService::class;
     @endphp
 
     <h1 class="report-companyTitle">{{ $headerCompany }}</h1>
@@ -182,33 +184,33 @@
         <table class="data-table">
             <thead>
                 <tr class="header-group">
-                    <th rowspan="3" style="width: 16%">Nama Barang</th>
-                    <th colspan="2" rowspan="2" style="width: 8%">Saldo Awal</th>
-                    <th colspan="4" style="width: 20%">Masuk</th>
-                    <th colspan="4" style="width: 20%">Keluar</th>
-                    <th colspan="2" rowspan="2" style="width: 8%">Saldo Akhir</th>
-                    <th rowspan="3" style="width: 14%">HPP</th>
-                    <th rowspan="3" style="width: 14%">Est. Stock<br>Tersedia (Bln)</th>
+                    <th rowspan="3" style="width: 8%">Nama Barang</th>
+                    <th colspan="2" rowspan="2" style="width: 14%">Saldo Awal</th>
+                    <th colspan="4" style="width: 26%">Masuk</th>
+                    <th colspan="4" style="width: 26%">Keluar</th>
+                    <th colspan="2" rowspan="2" style="width: 14%">Saldo Akhir</th>
+                    <th rowspan="3" style="width: 6%">HPP</th>
+                    <th rowspan="3" style="width: 6%">Est. Stock<br>Tersedia (Bln)</th>
                 </tr>
                 <tr class="header-group">
-                    <th colspan="2" style="width: 10%">Pembelian</th>
-                    <th colspan="2" style="width: 10%">Produksi</th>
-                    <th colspan="2" style="width: 10%">Penjualan</th>
-                    <th colspan="2" style="width: 10%">Produksi</th>
+                    <th colspan="2" style="width: 13%">Pembelian</th>
+                    <th colspan="2" style="width: 13%">Produksi</th>
+                    <th colspan="2" style="width: 13%">Penjualan</th>
+                    <th colspan="2" style="width: 13%">Produksi</th>
                 </tr>
                 <tr class="header-final">
-                    <th style="width: 4%">Qty</th>
-                    <th style="width: 4%">Value</th>
-                    <th style="width: 5%">Qty</th>
-                    <th style="width: 5%">Value</th>
-                    <th style="width: 5%">Qty</th>
-                    <th style="width: 5%">Value</th>
-                    <th style="width: 5%">Qty</th>
-                    <th style="width: 5%">Value</th>
-                    <th style="width: 5%">Qty</th>
-                    <th style="width: 5%">Value</th>
-                    <th style="width: 4%">Qty</th>
-                    <th style="width: 4%">Value</th>
+                    <th style="width: 7%">Qty</th>
+                    <th style="width: 7%">Value</th>
+                    <th style="width: 6.5%">Qty</th>
+                    <th style="width: 6.5%">Value</th>
+                    <th style="width: 6.5%">Qty</th>
+                    <th style="width: 6.5%">Value</th>
+                    <th style="width: 6.5%">Qty</th>
+                    <th style="width: 6.5%">Value</th>
+                    <th style="width: 6.5%">Qty</th>
+                    <th style="width: 6.5%">Value</th>
+                    <th style="width: 7%">Qty</th>
+                    <th style="width: 7%">Value</th>
                 </tr>
             </thead>
             <tbody>
@@ -245,7 +247,8 @@
                                 <td class="number nowrap">{{ number_format((float) ($item['value_penjualan'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['pro_out_qt'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['pro_out_rp'] ?? 0), 2, '.', ',') }}</td>
-                                <td class="number nowrap">{{ number_format((float) ($item['ending'] ?? 0), 2, '.', ',') }}</td>
+                                <td class="number nowrap {{ (float) ($item['ending'] ?? 0) < 1000 ? 'low-stock' : '' }}">
+                                    {{ number_format((float) ($item['ending'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['ending_value'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format($itemHpp, 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format($itemSelisih, 2, '.', ',') }}</td>

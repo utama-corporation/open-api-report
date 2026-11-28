@@ -171,7 +171,7 @@
         $headerCompany = trim((string) ($company ?? $reportData['company'] ?? ''));
         $headerTitle = trim((string) ($title ?? $reportData['title'] ?? $fallbackTitle ?? ''));
         $headerSubtitle = trim((string) ($reportData['period_label'] ?? ''));
-        $svc = \App\Services\Ascends\Shared\Analysis\AktifitasStockGsuPerGudangReportService::class;
+        $svc = \App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockGsuPerGudangReportService::class;
     @endphp
 
     <h1 class="report-companyTitle">{{ $headerCompany }}</h1>
