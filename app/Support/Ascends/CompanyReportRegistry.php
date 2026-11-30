@@ -6,6 +6,10 @@ use App\Services\Ascends\Shared\Associate\CustomerBaruPerTahunReportService;
 use App\Services\Ascends\Shared\Associate\CustomerBaruReportService;
 use App\Services\Ascends\Shared\Associate\CustomerModifikasiReportService;
 use App\Services\Ascends\Shared\Associate\ListCustomerPerKotaReportService;
+use App\Services\Ascends\Shared\Consignment\Aging\ConsignmentAgingReportService;
+use App\Services\Ascends\Shared\Consignment\Delivery\ConsignmentDeliveryReportService;
+use App\Services\Ascends\Shared\Consignment\Return\ConsignmentReturnReportService;
+use App\Services\Ascends\Shared\Consignment\Sales\ConsignmentSalesReportService;
 use App\Services\Ascends\Shared\CustomReport\BankAccountDailyCashReportService;
 use App\Services\Ascends\Shared\CustomReport\BiayaMobilTrukReportService;
 use App\Services\Ascends\Shared\CustomReport\BudgetingRealisasiBiayaPromosiPenjualanReportService;
@@ -276,6 +280,34 @@ final class CompanyReportRegistry
                 view: 'ascends.shared.associate.list_customer.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'portrait'],
                 filename: fn (array $data, string $company): string => 'Associate - Laporan Data Customer Per Kota ('.$company.').pdf',
+            ),
+            'consignment.aging' => new CompanyReportDefinition(
+                slug: 'consignment.aging',
+                service: ConsignmentAgingReportService::class,
+                view: 'ascends.shared.consignment.aging.pdf',
+                pdf: ['format' => 'A4', 'orientation' => 'portrait'],
+                filename: fn (array $data, string $company): string => 'Laporan Umur Konsinyasi ('.$company.').pdf',
+            ),
+            'consignment.delivery' => new CompanyReportDefinition(
+                slug: 'consignment.delivery',
+                service: ConsignmentDeliveryReportService::class,
+                view: 'ascends.shared.consignment.delivery.pdf',
+                pdf: ['format' => 'A4', 'orientation' => 'portrait'],
+                filename: fn (array $data, string $company): string => 'Laporan Konsinyasi Pengiriman ('.$company.').pdf',
+            ),
+            'consignment.return' => new CompanyReportDefinition(
+                slug: 'consignment.return',
+                service: ConsignmentReturnReportService::class,
+                view: 'ascends.shared.consignment.return.pdf',
+                pdf: ['format' => 'A4', 'orientation' => 'portrait'],
+                filename: fn (array $data, string $company): string => 'Laporan Konsinyasi Pengembalian Barang (Retur) ('.$company.').pdf',
+            ),
+            'consignment.sales' => new CompanyReportDefinition(
+                slug: 'consignment.sales',
+                service: ConsignmentSalesReportService::class,
+                view: 'ascends.shared.consignment.sales.pdf',
+                pdf: ['format' => 'A4', 'orientation' => 'portrait'],
+                filename: fn (array $data, string $company): string => 'Laporan Konsinyasi Penjualan ('.$company.').pdf',
             ),
             'custom-report.bank-account-daily-cash' => new CompanyReportDefinition(
                 slug: 'custom-report.bank-account-daily-cash',

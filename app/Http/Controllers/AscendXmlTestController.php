@@ -9,6 +9,10 @@ use App\Services\Ascends\Shared\Associate\CustomerBaruPerTahunReportService;
 use App\Services\Ascends\Shared\Associate\CustomerBaruReportService;
 use App\Services\Ascends\Shared\Associate\CustomerModifikasiReportService;
 use App\Services\Ascends\Shared\Associate\ListCustomerPerKotaReportService;
+use App\Services\Ascends\Shared\Consignment\Aging\ConsignmentAgingReportService;
+use App\Services\Ascends\Shared\Consignment\Delivery\ConsignmentDeliveryReportService;
+use App\Services\Ascends\Shared\Consignment\Return\ConsignmentReturnReportService;
+use App\Services\Ascends\Shared\Consignment\Sales\ConsignmentSalesReportService;
 use App\Services\Ascends\Shared\CustomReport\BankAccountDailyCashReportService;
 use App\Services\Ascends\Shared\CustomReport\BiayaMobilTrukReportService;
 use App\Services\Ascends\Shared\CustomReport\BudgetingRealisasiBiayaPromosiPenjualanReportService;
@@ -190,6 +194,7 @@ use App\Services\Concerns\ResolvesFilterAliases;
 use App\Services\PdfGenerator;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use RuntimeException;
 use Throwable;
 
@@ -9977,6 +9982,245 @@ class AscendXmlTestController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="Laporan Laba Rugi - '.$company.'.pdf"',
         ]);
+    }
+
+    public function apiSharedConsignmentSalesPdf(
+        Request $request,
+        ConsignmentSalesReportService $reportService,
+        PdfGenerator $pdfGenerator,
+    ) {
+        try {
+            $xmlPayload = $this->consignmentXmlPayload($request);
+
+            if ($xmlPayload === null || trim($xmlPayload) === '') {
+                throw new RuntimeException('File XML (xml_file) wajib dikirim.');
+            }
+
+            $reportData = $reportService->buildReportDataFromXml(
+                $xmlPayload,
+                (string) ($request->header('Content-Type') ?? 'request xml payload'),
+            );
+
+            $dbCompanyName = trim((string) ($request->input('DB_CompanyName') ?? $request->input('company', '')));
+            $company = $dbCompanyName === '' ? '' : $this->normalizeSharedHrmCompany($dbCompanyName);
+
+            $printedBy = trim((string) ($request->input('Sys_Username') ?? $request->input('Sys_UserName', '')));
+
+            $reportData['company'] = $company;
+
+            if ($printedBy !== '') {
+                $reportData['printed_by'] = $printedBy;
+            }
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.consignment.sales.pdf', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'portrait',
+            'pdf_simple_tables' => false,
+            'pdf_column_count' => 7,
+        ]);
+
+        $filename = $company === ''
+            ? 'Laporan Konsinyasi Penjualan.pdf'
+            : 'Laporan Konsinyasi Penjualan ('.$company.').pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    public function apiSharedConsignmentDeliveryPdf(
+        Request $request,
+        ConsignmentDeliveryReportService $reportService,
+        PdfGenerator $pdfGenerator,
+    ) {
+        try {
+            $xmlPayload = $this->consignmentXmlPayload($request);
+
+            if ($xmlPayload === null || trim($xmlPayload) === '') {
+                throw new RuntimeException('File XML (xml_file) wajib dikirim.');
+            }
+
+            $reportData = $reportService->buildReportDataFromXml(
+                $xmlPayload,
+                (string) ($request->header('Content-Type') ?? 'request xml payload'),
+            );
+
+            $dbCompanyName = trim((string) ($request->input('DB_CompanyName') ?? $request->input('company', '')));
+            $company = $dbCompanyName === '' ? '' : $this->normalizeSharedHrmCompany($dbCompanyName);
+
+            $printedBy = trim((string) ($request->input('Sys_Username') ?? $request->input('Sys_UserName', '')));
+
+            $reportData['company'] = $company;
+
+            if ($printedBy !== '') {
+                $reportData['printed_by'] = $printedBy;
+            }
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.consignment.delivery.pdf', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'portrait',
+            'pdf_simple_tables' => false,
+            'pdf_column_count' => 7,
+        ]);
+
+        $filename = $company === ''
+            ? 'Laporan Konsinyasi Pengiriman.pdf'
+            : 'Laporan Konsinyasi Pengiriman ('.$company.').pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    public function apiSharedConsignmentReturnPdf(
+        Request $request,
+        ConsignmentReturnReportService $reportService,
+        PdfGenerator $pdfGenerator,
+    ) {
+        try {
+            $xmlPayload = $this->consignmentXmlPayload($request);
+
+            if ($xmlPayload === null || trim($xmlPayload) === '') {
+                throw new RuntimeException('File XML (xml_file) wajib dikirim.');
+            }
+
+            $reportData = $reportService->buildReportDataFromXml(
+                $xmlPayload,
+                (string) ($request->header('Content-Type') ?? 'request xml payload'),
+            );
+
+            $dbCompanyName = trim((string) ($request->input('DB_CompanyName') ?? $request->input('company', '')));
+            $company = $dbCompanyName === '' ? '' : $this->normalizeSharedHrmCompany($dbCompanyName);
+
+            $printedBy = trim((string) ($request->input('Sys_Username') ?? $request->input('Sys_UserName', '')));
+
+            $reportData['company'] = $company;
+
+            if ($printedBy !== '') {
+                $reportData['printed_by'] = $printedBy;
+            }
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.consignment.return.pdf', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'portrait',
+            'pdf_simple_tables' => false,
+            'pdf_column_count' => 7,
+        ]);
+
+        $filename = $company === ''
+            ? 'Laporan Konsinyasi Pengembalian Barang (Retur).pdf'
+            : 'Laporan Konsinyasi Pengembalian Barang (Retur) ('.$company.').pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    public function apiSharedConsignmentAgingPdf(
+        Request $request,
+        ConsignmentAgingReportService $reportService,
+        PdfGenerator $pdfGenerator,
+    ) {
+        try {
+            $xmlPayload = $this->consignmentXmlPayload($request);
+
+            if ($xmlPayload === null || trim($xmlPayload) === '') {
+                throw new RuntimeException('File XML (xml_file) wajib dikirim.');
+            }
+
+            $reportData = $reportService->buildReportDataFromXml(
+                $xmlPayload,
+                (string) ($request->header('Content-Type') ?? 'request xml payload'),
+                [
+                    'per_date' => $request->input('per_date'),
+                    'PerDate' => $request->input('PerDate'),
+                ],
+            );
+
+            $dbCompanyName = trim((string) ($request->input('DB_CompanyName') ?? $request->input('company', '')));
+            $company = $dbCompanyName === '' ? '' : $this->normalizeSharedHrmCompany($dbCompanyName);
+
+            $printedBy = trim((string) ($request->input('Sys_Username') ?? $request->input('Sys_UserName', '')));
+
+            $reportData['company'] = $company;
+
+            if ($printedBy !== '') {
+                $reportData['printed_by'] = $printedBy;
+            }
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.consignment.aging.pdf', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'portrait',
+            'pdf_simple_tables' => false,
+            'pdf_column_count' => 8,
+        ]);
+
+        $filename = $company === ''
+            ? 'Laporan Umur Konsinyasi.pdf'
+            : 'Laporan Umur Konsinyasi ('.$company.').pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    /**
+     * Ascend clients send the XML as a raw body, a form/file field, or a JSON string field.
+     */
+    private function consignmentXmlPayload(Request $request): ?string
+    {
+        $file = $request->file('xml_file');
+        if ($file !== null && $file->isValid()) {
+            $contents = file_get_contents((string) $file->getRealPath());
+
+            if (is_string($contents) && trim($contents) !== '') {
+                return $contents;
+            }
+        }
+
+        $candidates = [$request->getContent()];
+        $inputs = $request->all();
+        array_walk_recursive($inputs, function ($value) use (&$candidates): void {
+            if (is_string($value)) {
+                $candidates[] = $value;
+            }
+        });
+
+        foreach ($candidates as $value) {
+            if (str_starts_with(ltrim($value, "\xEF\xBB\xBF \t\n\r\0\x0B"), '<')) {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     private function normalizeSharedHrmCompany(string $company): string

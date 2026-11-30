@@ -1,6 +1,6 @@
 # Daftar Endpoint Laporan Ascends per Company
 
-Total: **465 endpoint** (GSU 157, RU 161, UC 147).
+Total: **477 endpoint** (GSU 161, RU 165, UC 151).
 
 Semua endpoint adalah `POST`.
 
@@ -15,7 +15,7 @@ Semua endpoint adalah `POST`.
 - Route diagram lama untuk empat laporan di atas sudah dihapus dari endpoint company; route diagram lain yang belum digabung tetap tersedia.
 - Endpoint modul `sales` masih dilayani controller legacy `AscendXmlTestController`; endpoint lain memakai `CompanyReportController`.
 
-## GSU (157 endpoint)
+## GSU (161 endpoint)
 
 ### associate (4)
 
@@ -23,6 +23,13 @@ Semua endpoint adalah `POST`.
 - `/api/internal/ascends/gsu/associate/customer-baru/pdf`
 - `/api/internal/ascends/gsu/associate/customer-modifikasi-6-bulan/pdf`
 - `/api/internal/ascends/gsu/associate/list-customer-per-kota/pdf`
+
+### consignment (4)
+
+- `/api/internal/ascends/gsu/consignment/aging/pdf`
+- `/api/internal/ascends/gsu/consignment/delivery/pdf`
+- `/api/internal/ascends/gsu/consignment/return/pdf`
+- `/api/internal/ascends/gsu/consignment/sales/pdf`
 
 ### custom-report (29)
 
@@ -198,7 +205,7 @@ Semua endpoint adalah `POST`.
 - `/api/internal/ascends/gsu/sales/surat-jalan/panjang/pdf` — legacy controller
 - `/api/internal/ascends/gsu/sales/surat-jalan/pdf` — legacy controller
 
-## RU (161 endpoint)
+## RU (165 endpoint)
 
 ### associate (4)
 
@@ -206,6 +213,13 @@ Semua endpoint adalah `POST`.
 - `/api/internal/ascends/ru/associate/customer-baru/pdf`
 - `/api/internal/ascends/ru/associate/customer-modifikasi-6-bulan/pdf`
 - `/api/internal/ascends/ru/associate/list-customer-per-kota/pdf`
+
+### consignment (4)
+
+- `/api/internal/ascends/ru/consignment/aging/pdf`
+- `/api/internal/ascends/ru/consignment/delivery/pdf`
+- `/api/internal/ascends/ru/consignment/return/pdf`
+- `/api/internal/ascends/ru/consignment/sales/pdf`
 
 ### custom-report (28)
 
@@ -385,7 +399,7 @@ Semua endpoint adalah `POST`.
 - `/api/internal/ascends/ru/sales/surat-jalan/panjang/pdf` — legacy controller
 - `/api/internal/ascends/ru/sales/surat-jalan/pdf` — legacy controller
 
-## UC (147 endpoint)
+## UC (151 endpoint)
 
 ### associate (4)
 
@@ -393,6 +407,13 @@ Semua endpoint adalah `POST`.
 - `/api/internal/ascends/uc/associate/customer-baru/pdf`
 - `/api/internal/ascends/uc/associate/customer-modifikasi-6-bulan/pdf`
 - `/api/internal/ascends/uc/associate/list-customer-per-kota/pdf`
+
+### consignment (4)
+
+- `/api/internal/ascends/uc/consignment/aging/pdf`
+- `/api/internal/ascends/uc/consignment/delivery/pdf`
+- `/api/internal/ascends/uc/consignment/return/pdf`
+- `/api/internal/ascends/uc/consignment/sales/pdf`
 
 ### custom-report (28)
 

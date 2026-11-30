@@ -1154,6 +1154,26 @@ Route::post(
     [AscendXmlTestController::class, 'apiSharedGeneralLedgerJournalDetailsLabaRugiUCPdf']
 )->name('api.internal.ascends.shared.general-ledger.journal-details.laba-rugi-uc.pdf');
 
+Route::post(
+    '/internal/ascends/shared/consignment/sales/pdf',
+    [AscendXmlTestController::class, 'apiSharedConsignmentSalesPdf']
+)->name('api.internal.ascends.shared.consignment.sales.pdf');
+
+Route::post(
+    '/internal/ascends/shared/consignment/delivery/pdf',
+    [AscendXmlTestController::class, 'apiSharedConsignmentDeliveryPdf']
+)->name('api.internal.ascends.shared.consignment.delivery.pdf');
+
+Route::post(
+    '/internal/ascends/shared/consignment/return/pdf',
+    [AscendXmlTestController::class, 'apiSharedConsignmentReturnPdf']
+)->name('api.internal.ascends.shared.consignment.return.pdf');
+
+Route::post(
+    '/internal/ascends/shared/consignment/aging/pdf',
+    [AscendXmlTestController::class, 'apiSharedConsignmentAgingPdf']
+)->name('api.internal.ascends.shared.consignment.aging.pdf');
+
 /**
  * Group route autentikasi API publik.
  */
