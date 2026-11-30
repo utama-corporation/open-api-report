@@ -271,7 +271,7 @@
             <td></td>
         </tr>
         <tr>
-            <td>(Staff Kasir)</td>
+            <td>(Staff Piutang)</td>
             <td>(Kadiv. Accounting)</td>
             <td>(Kadept. F&amp;A)</td>
         </tr>
