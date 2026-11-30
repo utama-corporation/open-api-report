@@ -1443,12 +1443,12 @@ final class CompanyReportRegistry
             'inventory_analysis.stock-blanace.saldo-stok-barang-per-gudang' => new CompanyReportDefinition(
                 slug: 'inventory_analysis.stock-blanace.saldo-stok-barang-per-gudang',
                 service: SaldoStokBarangPerGudangGsuReportService::class,
-                view: 'ascends.shared.inventory_analysis.stock_blanace.saldo_stok_barang_per_gudang_gsu.pdf',
+                view: 'ascends.shared.inventory_analysis.stock_balance.saldo_stok_barang_per_gudang_gsu.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'portrait'],
                 filename: fn (array $data, string $company): string => 'Laporan Pendukung Stock Opname ('.$company.').pdf',
                 overrides: [
-                    'ru' => ['service' => SaldoStokBarangPerGudangRuReportService::class, 'view' => 'ascends.shared.inventory_analysis.stock_blanace.saldo_stok_barang_per_gudang_ru.pdf'],
-                    'uc' => ['service' => SaldoStokBarangPerGudangUcReportService::class, 'view' => 'ascends.shared.inventory_analysis.stock_blanace.saldo_stok_barang_per_gudang_uc.pdf'],
+                    'ru' => ['service' => SaldoStokBarangPerGudangRuReportService::class, 'view' => 'ascends.shared.inventory_analysis.stock_balance.saldo_stok_barang_per_gudang_ru.pdf'],
+                    'uc' => ['service' => SaldoStokBarangPerGudangUcReportService::class, 'view' => 'ascends.shared.inventory_analysis.stock_balance.saldo_stok_barang_per_gudang_uc.pdf'],
                 ],
             ),
         ];

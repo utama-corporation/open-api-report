@@ -5731,7 +5731,7 @@ class AscendXmlTestController extends Controller
             return response()->json(['message' => $exception->getMessage()], 422);
         }
 
-        $pdf = $pdfGenerator->render('ascends.shared.inventory_analysis.stock_blanace.saldo_stok_barang_per_gudang_uc.pdf', [
+        $pdf = $pdfGenerator->render('ascends.shared.inventory_analysis.stock_balance.saldo_stok_barang_per_gudang_uc.pdf', [
             'company' => $company,
             'reportData' => $reportData,
             'generatedAt' => now(),
@@ -5771,7 +5771,7 @@ class AscendXmlTestController extends Controller
             return response()->json(['message' => $exception->getMessage()], 422);
         }
 
-        $pdf = $pdfGenerator->render('ascends.shared.inventory_analysis.stock_blanace.saldo_stok_barang_per_gudang_ru.pdf', [
+        $pdf = $pdfGenerator->render('ascends.shared.inventory_analysis.stock_balance.saldo_stok_barang_per_gudang_ru.pdf', [
             'company' => $company,
             'reportData' => $reportData,
             'generatedAt' => now(),
@@ -5811,7 +5811,7 @@ class AscendXmlTestController extends Controller
             return response()->json(['message' => $exception->getMessage()], 422);
         }
 
-        $pdf = $pdfGenerator->render('ascends.shared.inventory_analysis.stock_blanace.saldo_stok_barang_per_gudang_gsu.pdf', [
+        $pdf = $pdfGenerator->render('ascends.shared.inventory_analysis.stock_balance.saldo_stok_barang_per_gudang_gsu.pdf', [
             'company' => $company,
             'reportData' => $reportData,
             'generatedAt' => now(),

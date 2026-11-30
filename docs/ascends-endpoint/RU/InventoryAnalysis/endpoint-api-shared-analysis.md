@@ -228,9 +228,9 @@ Template Blade shared Adjustment By Item berada di `resources/views/ascends/shar
 - `production/hasil_produksi_per_mesin`
 - `production_by_item/produksi`
 - `production_by_item/produksi_per_minggu`
-- `stock_blanace/saldo_stok_barang_per_gudang_uc`
-- `stock_blanace/saldo_stok_barang_per_gudang_ru`
-- `stock_blanace/saldo_stok_barang_per_gudang_gsu`
+- `stock_balance/saldo_stok_barang_per_gudang_uc`
+- `stock_balance/saldo_stok_barang_per_gudang_ru`
+- `stock_balance/saldo_stok_barang_per_gudang_gsu`
 - `purchase_request_by_item/jangka_waktu_approve_pr_po_detail`
 
 Catatan: semua endpoint di atas memakai pola shared yang sama. XML menjadi sumber data laporan; company pada title dan filename berasal dari segmen URL.
