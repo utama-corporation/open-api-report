@@ -228,6 +228,8 @@
                         @forelse ($family['items'] as $item)
                             @php
                                 $globalRowNumber++;
+                                $isLowStock = (float) ($item['ending'] ?? 0) < 1000
+                                    && strtoupper((string) ($category['category'] ?? '')) !== 'SPAREPART';
                                 $itemHpp = $svc::computeItemHpp((float) ($item['ending'] ?? 0), (float) ($item['ending_value'] ?? 0));
                                 $itemSelisih = $svc::computeItemSelisih(
                                     (float) ($item['ending'] ?? 0),
@@ -236,7 +238,7 @@
                                 );
                             @endphp
                             <tr class="{{ $globalRowNumber % 2 === 0 ? 'row-even' : 'row-odd' }}">
-                                <td>{{ $item['item_name'] ?? '' }}</td>
+                                <td class="{{ $isLowStock ? 'low-stock' : '' }}">{{ $item['item_name'] ?? '' }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['beginning'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['beginning_value'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['qty_pembelian'] ?? 0), 2, '.', ',') }}</td>
@@ -247,7 +249,7 @@
                                 <td class="number nowrap">{{ number_format((float) ($item['value_penjualan'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['pro_out_qt'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['pro_out_rp'] ?? 0), 2, '.', ',') }}</td>
-                                <td class="number nowrap {{ (float) ($item['ending'] ?? 0) < 1000 ? 'low-stock' : '' }}">
+                                <td class="number nowrap {{ $isLowStock ? 'low-stock' : '' }}">
                                     {{ number_format((float) ($item['ending'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format((float) ($item['ending_value'] ?? 0), 2, '.', ',') }}</td>
                                 <td class="number nowrap">{{ number_format($itemHpp, 2, '.', ',') }}</td>

@@ -85,11 +85,6 @@ class AktifitasStockGsuReportService
             }
 
             $category = trim((string) ($node->Item_x0020_Category ?? ''));
-
-            // Sparepart tidak ikut ditampilkan di laporan.
-            if (strtoupper($category) === 'SPAREPART') {
-                continue;
-            }
             $familyName = trim((string) ($node->Item_x0020_Family_x0020_Name ?? ''));
 
             $beginning = (float) ($node->Beginning ?? 0);
