@@ -110,19 +110,9 @@ class HutangGiroRuReportService
 
     private function formatPeriodLabel(array $filters): string
     {
-        $perDate = trim((string) ($filters['per_date'] ?? ''));
+        $date = self::parseDate((string) ($filters['per_date'] ?? '')) ?? Carbon::now();
 
-        if ($perDate === '') {
-            return '';
-        }
-
-        try {
-            $date = Carbon::parse($perDate);
-
-            return 'Per Tanggal : '.$date->locale('id')->isoFormat('DD-MMM-YY');
-        } catch (Throwable) {
-            return '';
-        }
+        return 'Per Tanggal : '.$date->locale('id')->isoFormat('DD-MMM-YY');
     }
 
     private static function parseDate(string $value): ?Carbon

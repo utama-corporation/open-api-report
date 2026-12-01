@@ -4,6 +4,7 @@ namespace App\Services\Ascends\Shared\Finance\ReceivableDetails;
 
 use Carbon\Carbon;
 use RuntimeException;
+use Throwable;
 use XMLReader;
 
 class PiutangCash14HariReportService
@@ -18,10 +19,8 @@ class PiutangCash14HariReportService
             throw new RuntimeException('Data tidak ditemukan pada XML.');
         }
 
-        $perDate = trim((string) ($filters['PerDate'] ?? ''));
-        $periodLabel = $perDate !== ''
-            ? 'Per Tanggal : '.Carbon::parse($perDate)->locale('id')->isoFormat('DD-MMM-YY')
-            : '';
+        $perDate = $this->resolvePerDate($filters);
+        $periodLabel = 'Per Tanggal : '.$perDate->locale('id')->isoFormat('DD-MMM-YY');
 
         $filtered = $this->applySelectionFormula($allRows);
 
@@ -123,5 +122,20 @@ class PiutangCash14HariReportService
 
             return $invoiceTop >= 1 && $invoiceTop <= 15;
         }));
+    }
+
+    private function resolvePerDate(array $filters): Carbon
+    {
+        $value = trim((string) ($filters['PerDate'] ?? $filters['per_date'] ?? ''));
+
+        if ($value !== '') {
+            try {
+                return Carbon::parse($value);
+            } catch (Throwable) {
+                // fallback ke hari ini
+            }
+        }
+
+        return Carbon::now();
     }
 }

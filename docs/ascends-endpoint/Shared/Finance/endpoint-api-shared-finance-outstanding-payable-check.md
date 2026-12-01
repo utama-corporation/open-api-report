@@ -33,7 +33,7 @@ Fallback kompatibilitas lama:
 
 Input tambahan khusus `hutang-giro-ru`:
 
-- `PerDate`: tanggal filter untuk menentukan data per tanggal tertentu, contoh `2026-06-30`.
+- `PerDate`: tanggal filter untuk menentukan data per tanggal tertentu, contoh `2026-06-30`. Bila kosong, subtitle memakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
 - Alias yang diterima: `per_date`, `PerDate`, `Per Date`, `tanggal`, `Tanggal`, `date`, `Date`.
 
 Contoh `multipart/form-data`:

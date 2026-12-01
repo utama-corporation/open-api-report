@@ -4,6 +4,7 @@ namespace App\Services\Ascends\Shared\Finance\ReceivableDetails;
 
 use Carbon\Carbon;
 use RuntimeException;
+use Throwable;
 use XMLReader;
 
 class PiutangDiatas45HariReportService
@@ -18,10 +19,8 @@ class PiutangDiatas45HariReportService
             throw new RuntimeException('Data tidak ditemukan pada XML.');
         }
 
-        $perDate = trim((string) ($filters['PerDate'] ?? ''));
-        $periodLabel = $perDate !== ''
-            ? 'Per Tanggal : '.Carbon::parse($perDate)->locale('id')->isoFormat('DD-MMM-YY')
-            : '';
+        $perDate = $this->resolvePerDate($filters);
+        $periodLabel = 'Per Tanggal : ' . $perDate->locale('id')->isoFormat('DD-MMM-YY');
 
         $filtered = $this->applySelectionFormula($allRows);
 
@@ -31,7 +30,7 @@ class PiutangDiatas45HariReportService
 
         $salesmenGroups = $this->groupBySalesman($filtered);
 
-        usort($salesmenGroups, static fn (array $a, array $b): int => strcasecmp($a['salesman_name'], $b['salesman_name']));
+        usort($salesmenGroups, static fn(array $a, array $b): int => strcasecmp($a['salesman_name'], $b['salesman_name']));
 
         $grand045_060 = 0.0;
         $grand061_090 = 0.0;
@@ -42,7 +41,7 @@ class PiutangDiatas45HariReportService
             $salesmanGroup['customer_groups'] = $this->groupByCustomer($salesmanGroup['items']);
             unset($salesmanGroup['items']);
 
-            usort($salesmanGroup['customer_groups'], static fn (array $a, array $b): int => strcasecmp($a['customer_name'], $b['customer_name']));
+            usort($salesmanGroup['customer_groups'], static fn(array $a, array $b): int => strcasecmp($a['customer_name'], $b['customer_name']));
 
             $salesman045_060 = 0.0;
             $salesman061_090 = 0.0;
@@ -55,7 +54,7 @@ class PiutangDiatas45HariReportService
                 $customer091_120 = 0.0;
                 $customerOver120 = 0.0;
 
-                usort($customerGroup['items'], static fn (array $a, array $b): int => ((int) ($a['Age (Days)'] ?? 0)) <=> ((int) ($b['Age (Days)'] ?? 0)) ?: strcmp($a['Item Ref'] ?? '', $b['Item Ref'] ?? ''));
+                usort($customerGroup['items'], static fn(array $a, array $b): int => ((int) ($a['Age (Days)'] ?? 0)) <=> ((int) ($b['Age (Days)'] ?? 0)) ?: strcmp($a['Item Ref'] ?? '', $b['Item Ref'] ?? ''));
 
                 foreach ($customerGroup['items'] as &$item) {
                     $ageDays = (int) ($item['Age (Days)'] ?? 0);
@@ -124,7 +123,7 @@ class PiutangDiatas45HariReportService
         }
 
         $reader = new XMLReader;
-        if (! @$reader->XML($xmlContents, null, LIBXML_NOCDATA | LIBXML_NONET)) {
+        if (!@$reader->XML($xmlContents, null, LIBXML_NOCDATA | LIBXML_NONET)) {
             throw new RuntimeException("File XML tidak valid: {$sourceLabel}");
         }
 
@@ -135,7 +134,7 @@ class PiutangDiatas45HariReportService
             }
 
             $recordXml = $reader->readOuterXml();
-            if (! is_string($recordXml) || trim($recordXml) === '') {
+            if (!is_string($recordXml) || trim($recordXml) === '') {
                 continue;
             }
 
@@ -189,7 +188,7 @@ class PiutangDiatas45HariReportService
                 $salesmanName = 'TANPA SALESMAN';
             }
 
-            if (! isset($groups[$salesmanName])) {
+            if (!isset($groups[$salesmanName])) {
                 $groups[$salesmanName] = [
                     'salesman_name' => $salesmanName,
                     'items' => [],
@@ -219,7 +218,7 @@ class PiutangDiatas45HariReportService
                 $customerName = 'TANPA NAMA';
             }
 
-            if (! isset($groups[$customerName])) {
+            if (!isset($groups[$customerName])) {
                 $groups[$customerName] = [
                     'customer_name' => $customerName,
                     'items' => [],
@@ -236,5 +235,20 @@ class PiutangDiatas45HariReportService
         }
 
         return $result;
+    }
+
+    private function resolvePerDate(array $filters): Carbon
+    {
+        $value = trim((string) ($filters['PerDate'] ?? $filters['per_date'] ?? ''));
+
+        if ($value !== '') {
+            try {
+                return Carbon::parse($value);
+            } catch (Throwable) {
+                // fallback ke hari ini
+            }
+        }
+
+        return Carbon::now();
     }
 }
