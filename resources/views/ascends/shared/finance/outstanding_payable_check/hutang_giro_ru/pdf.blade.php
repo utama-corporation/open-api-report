@@ -110,6 +110,7 @@
             border-top: 1px solid #000;
             border-bottom: 1px solid #000;
             font-size: 11px;
+            padding: 2px 2px;
         }
 
         .col-no {

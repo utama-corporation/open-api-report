@@ -61,7 +61,7 @@
         border-left: 1px solid #000;
         border-right: 1px solid #000;
         padding: 1px 2px;
-        vertical-align: top;
+        vertical-align: middle;
         word-wrap: break-word;
     }
 
@@ -191,9 +191,9 @@
                 <th style="width: 8%;">Tanggal</th>
                 <th style="width: 14%;">No. Voucher</th>
                 <th style="width: 36%;">Keterangan</th>
-                <th style="width: 12%;">Debit</th>
-                <th style="width: 12%;">Kredit</th>
-                <th style="width: 18%;">Saldo</th>
+                <th style="width: 14%;">Debit</th>
+                <th style="width: 14%;">Kredit</th>
+                <th style="width: 14%;">Saldo</th>
             </tr>
         </thead>
         <tbody>
@@ -218,7 +218,7 @@
                 @foreach ($account['rows'] ?? [] as $row)
                     @php $globalRow++; @endphp
                     <tr class="{{ $globalRow % 2 === 0 ? 'row-even' : 'row-odd' }}">
-                        <td class="nowrap">{{ $row['date_label'] ?? '' }}</td>
+                        <td class="center nowrap">{{ $row['date_label'] ?? '' }}</td>
                         <td>{{ $row['voucher_no'] ?? '' }}</td>
                         <td>{{ $row['description'] ?? '' }}</td>
                         <td class="number nowrap {{ ($row['debit'] ?? 0) < 0 ? 'number-negative' : '' }}">
@@ -231,7 +231,7 @@
                 @endforeach
 
                 <tr class="subtotal-row">
-                    <td colspan="3">Sub Total</td>
+                    <td colspan="3" class="center">Sub Total</td>
                     <td class="number nowrap">
                         {{ fmtAmount_finance_outstanding_advance_payable_opname_kas($account['total_debit'] ?? 0) }}</td>
                     <td class="number nowrap">
