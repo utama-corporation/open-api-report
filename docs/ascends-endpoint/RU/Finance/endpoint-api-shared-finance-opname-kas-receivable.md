@@ -19,13 +19,13 @@ Seluruh uang muka customer yang masih outstanding sampai tanggal laporan ditampi
 - Baris diurutkan per tanggal voucher.
 - `Saldo` = akumulasi `Amount Outstanding (Local)` berurutan dalam satu customer.
 - Advance dengan outstanding nol (sudah selesai) tidak ditampilkan.
-- Baris bertanggal setelah `PerDate` tidak ditampilkan.
+- Subtitle memakai tanggal hari ini.
 - Sub total per customer dan TOTAL dicetak di bagian bawah.
 
 ## Input
 
 - `xml_file`: file XML dari Ascend. Bisa juga dikirim sebagai field `xml` atau raw XML body.
-- `PerDate`: tanggal laporan, format `YYYY-MM-DD` atau `dd/mm/yyyy`, contoh `2026-11-24`. Bila kosong dipakai tanggal hari ini. Tampil di subtitle `Per Tanggal : 24-Nov-26`.
+- `PerDate`: diabaikan; subtitle selalu memakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
 - `Sys_Username` / `Sys_UserName`: nama user print untuk footer `Dicetak oleh`.
 
 ### Dataset: `<NewDataSet><opname>` (customer)
@@ -48,7 +48,6 @@ Catatan: service yang sama juga dipakai endpoint **payable** (`.../outstanding_a
 
 ```text
 Sys_Username=Ridho
-PerDate=2026-11-24
 xml_file=AnlReports.Finance.AdvanceReceivable.xml
 ```
 

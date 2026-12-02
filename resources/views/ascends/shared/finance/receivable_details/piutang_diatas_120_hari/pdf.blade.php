@@ -91,8 +91,6 @@
             white-space: nowrap;
         }
 
-
-
         .row-odd td {
             background: #c9d1df;
         }
@@ -111,7 +109,7 @@
 
         .grand-total td {
             font-weight: bold;
-            font-size: 11px;
+            font-size: 10px;
             border-bottom: 1px solid #000;
             padding: 3px 4px;
         }

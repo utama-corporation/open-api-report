@@ -16,14 +16,14 @@ Company pada header dan filename dibaca dari field `DB_CompanyName` (`GSU`, `RU`
 Laporan memakai **satu tanggal laporan (Per Tanggal)**. Seluruh advance supplier yang masih outstanding sampai tanggal laporan ditampilkan sebagai baris detail (tanpa batas tahun), dikelompokkan per `Advance Account Code`.
 
 - `Saldo` = akumulasi `Amount Outstanding (Local)` berurutan dalam satu account.
-- Advance dengan outstanding nol dan baris setelah `PerDate` tidak ditampilkan.
+- Advance dengan outstanding nol tidak ditampilkan.
 - Ada Sub Total per account, TOTAL, dan blok tanda tangan di dasar halaman terakhir.
 
 ## Input
 
 - `xml_file`: file XML dari Ascend. Bisa juga dikirim sebagai field `xml` atau raw XML body.
 - `DB_CompanyName`: wajib, contoh `RU`.
-- `PerDate`: tanggal laporan, format `YYYY-MM-DD` atau `dd/mm/yyyy`. Bila kosong dipakai tanggal hari ini.
+- `PerDate`: diabaikan; subtitle selalu memakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
 - `Sys_Username` / `Sys_UserName`: nama user print untuk footer `Dicetak oleh`.
 
 Dataset: `<NewDataSet><opname>` dengan field `Voucher Number`, `Voucher Date`, `Supplier Name`, `Remarks`, `Net Total (Local)`, `Amount Allocated (Local)`, `Amount Outstanding (Local)`, `Advance Account Code`, `Advance Account Name`.

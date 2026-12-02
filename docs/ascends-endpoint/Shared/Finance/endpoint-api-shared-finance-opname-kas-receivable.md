@@ -16,14 +16,14 @@ Company pada header dan filename dibaca dari field `DB_CompanyName` (`GSU`, `RU`
 Laporan memakai **satu tanggal laporan (Per Tanggal)**. Seluruh uang muka customer yang masih outstanding sampai tanggal laporan ditampilkan sebagai baris detail (tanpa batas tahun), dikelompokkan per `Customer Code`.
 
 - `Saldo` = akumulasi `Amount Outstanding (Local)` berurutan dalam satu customer.
-- Advance dengan outstanding nol dan baris setelah `PerDate` tidak ditampilkan.
+- Advance dengan outstanding nol tidak ditampilkan.
 - Ada Sub Total per customer, TOTAL, dan blok tanda tangan di dasar halaman terakhir.
 
 ## Input
 
 - `xml_file`: file XML dari Ascend. Bisa juga dikirim sebagai field `xml` atau raw XML body.
 - `DB_CompanyName`: wajib, contoh `RU`.
-- `PerDate`: tanggal laporan, format `YYYY-MM-DD` atau `dd/mm/yyyy`. Bila kosong dipakai tanggal hari ini.
+- `PerDate`: diabaikan; subtitle selalu memakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
 - `Sys_Username` / `Sys_UserName`: nama user print untuk footer `Dicetak oleh`.
 
 Dataset: `<NewDataSet><opname>` dengan field `Voucher Number`, `Voucher Date`, `Customer Code`, `Customer Name`, `Remarks`, `Net Total (Local)`, `Amount Allocated (Local)`, `Amount Outstanding (Local)`.
