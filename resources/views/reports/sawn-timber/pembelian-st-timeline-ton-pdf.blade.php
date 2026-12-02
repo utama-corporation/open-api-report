@@ -161,27 +161,6 @@
 
         $fmtTon = static fn(float $v): string => number_format($v, 4, '.', '');
 
-        $fmtPct = static function (float $ton, float $colTotal): string {
-            if ($ton <= 0.0 || $colTotal <= 0.0) {
-                return '';
-            }
-            $pct = ($ton / $colTotal) * 100.0;
-            $pctInt = (int) round($pct);
-            return $pctInt === 0 ? '-%' : $pctInt . '%';
-        };
-
-        $fmtCell = static function (string $tonText, string $pctText): string {
-            $tonText = trim($tonText);
-            $pctText = trim($pctText);
-            if ($tonText === '' && $pctText === '') {
-                return '';
-            }
-            if ($pctText === '') {
-                return $tonText;
-            }
-            return $tonText . '  ' . $pctText;
-        };
-
         $colCount = max(1, count($monthKeys));
         $noWidth = 5.0;
         $supplierWidth = 22.0;
@@ -287,23 +266,20 @@
                     @foreach ($monthKeys as $mk)
                         @php
                             $ton = (float) ($values[$mk] ?? 0.0);
-                            $colTotal = (float) ($totalsByMonth[$mk] ?? 0.0);
                             $tonText = $ton > 0.0 ? $fmtTon($ton) : '';
-                            $pctText = $fmtPct($ton, $colTotal);
                         @endphp
                         <td class="data-cell">
-                            @if ($tonText !== '' || $pctText !== '')
-                                <span class="cell-pre">{{ $fmtCell($tonText, $pctText) }}</span>
+                            @if ($tonText !== '')
+                                <span class="cell-pre">{{ $tonText }}</span>
                             @endif
                         </td>
                     @endforeach
                     @php
                         $rowTotalText = $rowTotal > 0.0 ? $fmtTon($rowTotal) : '';
-                        $rowTotalPct = $fmtPct($rowTotal, $grandTotal);
                     @endphp
                     <td class="data-cell">
-                        @if ($rowTotalText !== '' || $rowTotalPct !== '')
-                            <span class="cell-pre" style="font-weight: bold;">{{ $fmtCell($rowTotalText, $rowTotalPct) }}</span>
+                        @if ($rowTotalText !== '')
+                            <span class="cell-pre" style="font-weight: bold;">{{ $rowTotalText }}</span>
                         @endif
                     </td>
                 </tr>
@@ -325,14 +301,14 @@
                         @endphp
                         <td class="data-cell">
                             @if ($tonText !== '')
-                                <span class="cell-pre">{{ $fmtCell($tonText, '100%') }}</span>
+                                <span class="cell-pre">{{ $tonText }}</span>
                             @endif
                         </td>
                     @endforeach
                     @php $grandText = $grandTotal > 0.0 ? $fmtTon($grandTotal) : ''; @endphp
                     <td class="data-cell">
                         @if ($grandText !== '')
-                            <span class="cell-pre">{{ $fmtCell($grandText, '100%') }}</span>
+                            <span class="cell-pre">{{ $grandText }}</span>
                         @endif
                     </td>
                 </tr>
