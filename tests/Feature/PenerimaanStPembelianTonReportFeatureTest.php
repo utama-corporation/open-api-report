@@ -190,6 +190,10 @@ class PenerimaanStPembelianTonReportFeatureTest extends TestCase
         $this->assertStringContainsString('31-Okt-26', $text);
         $this->assertStringContainsString('2.5', $text);
         $this->assertStringContainsString('0.1332', $text);
+        $this->assertStringContainsString('0.1889', $text);
+        $this->assertStringContainsString('Total Ton', $text);
+        $this->assertStringContainsString('Total m3', $text);
+        $this->assertStringContainsString('19.4819', $text);
         $this->assertStringContainsString('4,700', $text);
         $this->assertStringContainsString('13.7534', $text);
         $this->assertStringContainsString('FISIK SESUAI', $text);
@@ -323,19 +327,19 @@ class PenerimaanStPembelianTonReportFeatureTest extends TestCase
     private function referenceReportData(): array
     {
         $dimensions = [
-            [31, 38, [2 => 0, '2.5' => 12, 3 => 6, '3.5' => 4, 4 => 116], 138, 0.1332],
-            [31, 92, [2 => 0, '2.5' => 0, 3 => 2, '3.5' => 4, 4 => 101], 107, 0.2601],
-            [44, 32, [2 => 0, '2.5' => 0, 3 => 0, '3.5' => 0, 4 => 4], 4, 0.0048],
-            [44, 38, [2 => 0, '2.5' => 0, 3 => 2, '3.5' => 6, 4 => 42], 50, 0.0700],
-            [44, 44, [2 => 16, '2.5' => 5, 3 => 15, '3.5' => 16, 4 => 283], 335, 0.5321],
-            [44, 55, [2 => 1, '2.5' => 3, 3 => 29, '3.5' => 34, 4 => 713], 780, 1.5972],
-            [44, 78, [2 => 4, '2.5' => 5, 3 => 53, '3.5' => 43, 4 => 1240], 1345, 3.9067],
-            [44, 92, [2 => 2, '2.5' => 2, 3 => 29, '3.5' => 23, 4 => 1407], 1463, 5.0563],
-            [44, 122, [2 => 1, '2.5' => 1, 3 => 3, '3.5' => 14, 4 => 459], 478, 2.1930],
+            [31, 38, [2 => 0, '2.5' => 12, 3 => 6, '3.5' => 4, 4 => 116], 138, 0.1332, 0.1889],
+            [31, 92, [2 => 0, '2.5' => 0, 3 => 2, '3.5' => 4, 4 => 101], 107, 0.2601, 0.3686],
+            [44, 32, [2 => 0, '2.5' => 0, 3 => 0, '3.5' => 0, 4 => 4], 4, 0.0048, 0.0069],
+            [44, 38, [2 => 0, '2.5' => 0, 3 => 2, '3.5' => 6, 4 => 42], 50, 0.0700, 0.0994],
+            [44, 44, [2 => 16, '2.5' => 5, 3 => 15, '3.5' => 16, 4 => 283], 335, 0.5321, 0.7538],
+            [44, 55, [2 => 1, '2.5' => 3, 3 => 29, '3.5' => 34, 4 => 713], 780, 1.5972, 2.2626],
+            [44, 78, [2 => 4, '2.5' => 5, 3 => 53, '3.5' => 43, 4 => 1240], 1345, 3.9067, 5.5337],
+            [44, 92, [2 => 2, '2.5' => 2, 3 => 29, '3.5' => 23, 4 => 1407], 1463, 5.0563, 7.1618],
+            [44, 122, [2 => 1, '2.5' => 1, 3 => 3, '3.5' => 14, 4 => 459], 478, 2.1930, 3.1063],
         ];
 
         $tebalGroups = [];
-        foreach ($dimensions as [$tebal, $lebar, $cells, $totalPcs, $totalTon]) {
+        foreach ($dimensions as [$tebal, $lebar, $cells, $totalPcs, $totalTon, $totalM3]) {
             $tebalKey = (string) $tebal;
             $tebalGroups[$tebalKey] ??= [
                 'tebal' => $tebal,
@@ -347,6 +351,7 @@ class PenerimaanStPembelianTonReportFeatureTest extends TestCase
                 'cells' => $cells,
                 'total_pcs' => $totalPcs,
                 'total_ton' => $totalTon,
+                'total_m3' => $totalM3,
             ];
         }
 
@@ -379,6 +384,7 @@ class PenerimaanStPembelianTonReportFeatureTest extends TestCase
                 'totals_by_length' => [2 => 24, '2.5' => 28, 3 => 139, '3.5' => 144, 4 => 4365],
                 'total_pcs' => 4700,
                 'total_ton' => 13.7534,
+                'total_m3' => 19.4819,
             ],
             'returned_materials' => [
                 'rows' => [],

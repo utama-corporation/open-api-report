@@ -42,6 +42,7 @@ class PenerimaanStPembelianTonReportService
         $dimensions = [];
         $lengths = [];
         $woodTypes = [];
+        $totalM3 = 0.0;
 
         foreach ($rows as $rawRow) {
             $row = (array) $rawRow;
@@ -72,9 +73,13 @@ class PenerimaanStPembelianTonReportService
                 'uom' => $this->widthUom($uomId),
                 'cells' => [],
                 'total_ton' => 0.0,
+                'total_m3' => 0.0,
             ];
             $dimensions[$groupKey]['cells'][$lengthKey] = ($dimensions[$groupKey]['cells'][$lengthKey] ?? 0) + $pcs;
             $dimensions[$groupKey]['total_ton'] += $this->calculateTon($tebal, $lebar, $panjang, $pcs, $uomId);
+            $m3 = $this->calculateM3($tebal, $lebar, $panjang, $pcs, $uomId);
+            $dimensions[$groupKey]['total_m3'] += $m3;
+            $totalM3 += $m3;
             $lengths[$lengthKey] ??= [
                 'key' => $lengthKey,
                 'label' => $lengthKey,
@@ -93,6 +98,7 @@ class PenerimaanStPembelianTonReportService
             }
             $group['total_pcs'] = array_sum($group['cells']);
             $group['total_ton'] = round($group['total_ton'], 4);
+            $group['total_m3'] = round($group['total_m3'], 4);
         }
         unset($group);
 
@@ -117,6 +123,7 @@ class PenerimaanStPembelianTonReportService
             'totals_by_length' => $totalsByLength,
             'total_pcs' => array_sum($totalsByLength),
             'total_ton' => round(array_sum(array_column($groupedRows, 'total_ton')), 4),
+            'total_m3' => round($totalM3, 4),
         ];
 
         return [
@@ -291,12 +298,20 @@ SQL;
 
     private function calculateTon(float $tebal, float $lebar, float $panjang, int $pcs, int $uomId): float
     {
+        return floor($this->calculateTonRaw($tebal, $lebar, $panjang, $pcs, $uomId) * 10000) / 10000;
+    }
+
+    private function calculateM3(float $tebal, float $lebar, float $panjang, int $pcs, int $uomId): float
+    {
+        return $this->calculateTonRaw($tebal, $lebar, $panjang, $pcs, $uomId) * 1.416;
+    }
+
+    private function calculateTonRaw(float $tebal, float $lebar, float $panjang, int $pcs, int $uomId): float
+    {
         // shortcut: non-1 UOMs use the inch formula, upgrade if another width UOM is introduced.
-        $raw = $uomId === 1
+        return $uomId === 1
             ? ($tebal * $lebar * $panjang * $pcs * 304.8) / 1000000000 / 1.416
             : ($tebal * $lebar * $panjang * $pcs) / 7200.8;
-
-        return floor($raw * 10000) / 10000;
     }
 
     private function toPositiveFloat(mixed $value): ?float

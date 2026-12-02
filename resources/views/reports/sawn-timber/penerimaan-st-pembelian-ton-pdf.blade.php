@@ -234,7 +234,8 @@
         $uomWidth = 7;
         $pcsWidth = 13;
         $totalWidth = 13;
-        $lengthWidth = (100 - ($dimensionWidth * 2) - $uomWidth - $pcsWidth - $totalWidth) / $columnCount;
+        $totalM3Width = 13;
+        $lengthWidth = (100 - ($dimensionWidth * 2) - $uomWidth - $pcsWidth - $totalWidth - $totalM3Width) / $columnCount;
         $totalDataRows = array_sum(array_map(static fn(array $group): int => count($group['rows'] ?? []), $tebalGroups));
         $lineCounter = 0;
     @endphp
@@ -332,6 +333,7 @@
             @endforeach
             <col style="width: {{ $pcsWidth }}%;">
             <col style="width: {{ $totalWidth }}%;">
+            <col style="width: {{ $totalM3Width }}%;">
         </colgroup>
         <thead>
             <tr class="headers-row">
@@ -340,7 +342,8 @@
                 <th rowspan="2">@</th>
                 <th colspan="{{ count($columns) }}">Panjang</th>
                 <th rowspan="2">Jmlh Pcs</th>
-                <th rowspan="2">Total</th>
+                <th rowspan="2">Total Ton</th>
+                <th rowspan="2">Total m3</th>
             </tr>
             <tr class="headers-row">
                 @foreach ($columns as $column)
@@ -370,11 +373,12 @@
                         @endforeach
                         <td class="data-cell number">{{ $formatNumber($detailRow['total_pcs'] ?? 0) }}</td>
                         <td class="data-cell number">{{ $formatNumber($detailRow['total_ton'] ?? 0, 4) }}</td>
+                        <td class="data-cell number">{{ $formatNumber($detailRow['total_m3'] ?? 0, 4) }}</td>
                     </tr>
                 @endforeach
             @empty
                 <tr class="data-row row-odd row-last">
-                    <td class="data-cell center" colspan="{{ count($columns) + 5 }}">Tidak ada data.</td>
+                    <td class="data-cell center" colspan="{{ count($columns) + 6 }}">Tidak ada data.</td>
                 </tr>
             @endforelse
 
@@ -387,6 +391,7 @@
                     @endforeach
                     <td class="number">{{ $formatNumber($summary['total_pcs'] ?? 0) }}</td>
                     <td class="number">{{ $formatNumber($summary['total_ton'] ?? 0, 4) }}</td>
+                    <td class="number">{{ $formatNumber($summary['total_m3'] ?? 0, 4) }}</td>
                 </tr>
             @endif
         </tbody>

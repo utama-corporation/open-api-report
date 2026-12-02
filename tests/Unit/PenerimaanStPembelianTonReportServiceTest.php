@@ -33,8 +33,10 @@ class PenerimaanStPembelianTonReportServiceTest extends TestCase
         $this->assertSame(['2.5' => 12, '3' => 6, '3.5' => 4, '4' => 116], $row['cells']);
         $this->assertSame(138, $row['total_pcs']);
         $this->assertEqualsWithDelta(0.1332, $row['total_ton'], 0.0000001);
+        $this->assertEqualsWithDelta(0.1889, $row['total_m3'], 0.0000001);
         $this->assertSame(138, $report['summary']['total_pcs']);
         $this->assertEqualsWithDelta(0.1332, $report['summary']['total_ton'], 0.0000001);
+        $this->assertEqualsWithDelta(0.1889, $report['summary']['total_m3'], 0.0000001);
         $this->assertSame('Kering', $report['header']['kondisi']);
     }
 
@@ -63,6 +65,7 @@ class PenerimaanStPembelianTonReportServiceTest extends TestCase
 
         $this->assertSame(780, $row['total_pcs']);
         $this->assertEqualsWithDelta(1.5972, $row['total_ton'], 0.0000001);
+        $this->assertEqualsWithDelta(2.2626, $row['total_m3'], 0.0000001);
     }
 
     public function test_it_uses_the_inch_width_formula_for_uom_three(): void
@@ -73,6 +76,7 @@ class PenerimaanStPembelianTonReportServiceTest extends TestCase
 
         $this->assertSame('inch', $report['tebal_groups'][0]['rows'][0]['uom']);
         $this->assertEqualsWithDelta(0.3271, $report['summary']['total_ton'], 0.0000001);
+        $this->assertEqualsWithDelta(0.4633, $report['summary']['total_m3'], 0.0000001);
     }
 
     public function test_it_keeps_nonstandard_lengths_in_numeric_order(): void
