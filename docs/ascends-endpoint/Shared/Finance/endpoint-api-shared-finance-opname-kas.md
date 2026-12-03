@@ -23,7 +23,7 @@ Laporan memakai **satu tanggal laporan (Per Tanggal)**. Seluruh advance supplier
 
 - `xml_file`: file XML dari Ascend. Bisa juga dikirim sebagai field `xml` atau raw XML body.
 - `DB_CompanyName`: wajib, contoh `RU`.
-- `PerDate`: diabaikan; subtitle selalu memakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
+- `PerDate`: opsional; bila kosong dipakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
 - `Sys_Username` / `Sys_UserName`: nama user print untuk footer `Dicetak oleh`.
 
 Dataset: `<NewDataSet><opname>` dengan field `Voucher Number`, `Voucher Date`, `Supplier Name`, `Remarks`, `Net Total (Local)`, `Amount Allocated (Local)`, `Amount Outstanding (Local)`, `Advance Account Code`, `Advance Account Name`.

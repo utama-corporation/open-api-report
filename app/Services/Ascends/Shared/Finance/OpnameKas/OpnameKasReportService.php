@@ -29,8 +29,7 @@ class OpnameKasReportService
             throw new RuntimeException('Data tidak ditemukan pada XML.');
         }
 
-        // Laporan opname selalu dicetak per tanggal hari ini.
-        $perDate = now()->startOfDay();
+        $perDate = $this->resolvePerDate($filters);
 
         $accounts = $parsed['advances'] !== []
             ? $this->groupAdvances($this->upToDate($parsed['advances'], $perDate))
@@ -216,6 +215,14 @@ class OpnameKasReportService
 
             return null;
         }
+    }
+
+    private function resolvePerDate(array $filters): Carbon
+    {
+        $value = trim((string) ($filters['per_date'] ?? $filters['PerDate'] ?? ''));
+        $date = $this->parseDate($value);
+
+        return $date ?? now()->startOfDay();
     }
 
     private function upToDate(array $rows, Carbon $perDate): array

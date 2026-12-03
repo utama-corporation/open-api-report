@@ -214,6 +214,37 @@ XML;
         $this->assertSame(347587665.5, $data['grand_total_balance']);
     }
 
+    public function test_defaults_per_date_to_today_when_filter_is_absent(): void
+    {
+        $xml = <<<'XML'
+<NewDataSet>
+    <opname>
+        <Voucher_x0020_Number>KK/11/0001</Voucher_x0020_Number>
+        <Voucher_x0020_Date>2026-11-30T00:00:00+07:00</Voucher_x0020_Date>
+        <Customer_x0020_Code>C1</Customer_x0020_Code>
+        <Customer_x0020_Name>TEST</Customer_x0020_Name>
+        <Net_x0020_Total_x0020__x0028_Local_x0029_>1000</Net_x0020_Total_x0020__x0028_Local_x0029_>
+        <Amount_x0020_Outstanding_x0020__x0028_Local_x0029_>1000</Amount_x0020_Outstanding_x0020__x0028_Local_x0029_>
+    </opname>
+    <opname>
+        <Voucher_x0020_Number>KK/12/0001</Voucher_x0020_Number>
+        <Voucher_x0020_Date>2026-12-01T00:00:00+07:00</Voucher_x0020_Date>
+        <Customer_x0020_Code>C1</Customer_x0020_Code>
+        <Customer_x0020_Name>TEST</Customer_x0020_Name>
+        <Net_x0020_Total_x0020__x0028_Local_x0029_>500</Net_x0020_Total_x0020__x0028_Local_x0029_>
+        <Amount_x0020_Outstanding_x0020__x0028_Local_x0029_>500</Amount_x0020_Outstanding_x0020__x0028_Local_x0029_>
+    </opname>
+</NewDataSet>
+XML;
+
+        $data = (new OpnameKasReportService)->buildReportDataFromXml($xml, 'test');
+
+        $this->assertSame('Per Tanggal : '.now()->locale('id')->isoFormat('DD-MMM-YY'), $data['period_label']);
+        $this->assertCount(1, $data['accounts']);
+        $this->assertCount(2, $data['accounts'][0]['rows']);
+        $this->assertSame(1500.0, $data['grand_total_balance']);
+    }
+
     public function test_renders_empty_report_for_empty_dataset(): void
     {
         $data = (new OpnameKasReportService)->buildReportDataFromXml(

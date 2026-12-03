@@ -19,13 +19,13 @@ Seluruh advance yang masih outstanding sampai tanggal laporan ditampilkan sebaga
 - Baris diurutkan per tanggal voucher.
 - `Saldo` = akumulasi `Amount Outstanding (Local)` berurutan dalam satu account.
 - Advance dengan outstanding nol (sudah selesai) tidak ditampilkan.
-- Subtitle memakai tanggal hari ini.
+- Subtitle default `Per Tanggal : <hari ini>` (dapat dioverride lewat `PerDate`).
 - Sub total per account dan TOTAL dicetak di bagian bawah.
 
 ## Input
 
 - `xml_file`: file XML dari Ascend. Bisa juga dikirim sebagai field `xml` atau raw XML body.
-- `PerDate`: diabaikan; subtitle selalu memakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
+- `PerDate`: opsional; bila kosong dipakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
 - `Sys_Username` / `Sys_UserName`: nama user print untuk footer `Dicetak oleh`.
 
 ### Dataset utama: `<NewDataSet><opname>`
