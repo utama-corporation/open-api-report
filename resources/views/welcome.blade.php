@@ -2434,6 +2434,12 @@
                                 </a>
                             </div>
                             <div class="col-12 col-md-6">
+                                <a href="{{ route('reports.sawn-timber.pembelian-st-timeline-harian-ton.index') }}"
+                                    class="btn btn-outline-primary w-100 text-start">
+                                    Laporan Pembelian ST Time Line Harian (Ton)
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-6">
                                 <a href="{{ route('reports.sawn-timber.label-st-hidup-detail.index') }}"
                                     class="btn btn-outline-primary w-100 text-start">
                                     Laporan Label ST (Hidup) Detail

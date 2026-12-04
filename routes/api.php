@@ -73,6 +73,7 @@ use App\Http\Controllers\MutasiSTController;
 use App\Http\Controllers\OutputProduksiS4sPerGradeController;
 use App\Http\Controllers\PemakaianObatVacuumController;
 use App\Http\Controllers\PembelianStPerSupplierTonController;
+use App\Http\Controllers\PembelianStTimelineHarianTonController;
 use App\Http\Controllers\PembelianStTimelineTonController;
 use App\Http\Controllers\PenerimaanKayuBulatBulananPerSupplierController;
 use App\Http\Controllers\PenerimaanKayuBulatExtKgController;
@@ -1309,6 +1310,7 @@ Route::middleware('report.jwt.claims')->group(function (): void {
         ['/reports/sawn-timber/rekap-st-penjualan', 'api.reports.sawn-timber.rekap-st-penjualan', RekapStPenjualanController::class],
         ['/reports/sawn-timber/pembelian-st-per-supplier-ton', 'api.reports.sawn-timber.pembelian-st-per-supplier-ton', PembelianStPerSupplierTonController::class],
         ['/reports/sawn-timber/pembelian-st-timeline-ton', 'api.reports.sawn-timber.pembelian-st-timeline-ton', PembelianStTimelineTonController::class],
+        ['/reports/sawn-timber/pembelian-st-timeline-harian-ton', 'api.reports.sawn-timber.pembelian-st-timeline-harian-ton', PembelianStTimelineHarianTonController::class],
         ['/reports/sawn-timber/label-st-hidup-detail', 'api.reports.sawn-timber.label-st-hidup-detail', LabelStHidupDetailController::class],
         ['/reports/sawn-timber/ketahanan-barang-st', 'api.reports.sawn-timber.ketahanan-barang-st', KetahananBarangDagangStController::class],
         ['/reports/sawn-timber/st-rambung-mc1-mc2-detail', 'api.reports.sawn-timber.st-rambung-mc1-mc2-detail', StRambungMc1Mc2DetailController::class],

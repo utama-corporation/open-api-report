@@ -2600,6 +2600,19 @@ return [
         )))),
     ],
 
+    // Sawn timber: Pembelian ST time line harian (Ton)
+    'pembelian_st_timeline_harian_ton' => [
+        'database_connection' => env('PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_DB_CONNECTION', env('DB_CONNECTION')),
+        'stored_procedure' => env('PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_PROCEDURE', 'SP_LapPembelianSTTimeline'),
+        'call_syntax' => env('PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_CALL_SYNTAX', 'exec'),
+        'query' => env('PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_QUERY'),
+        'parameter_count' => (int) env('PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_PARAMETER_COUNT', 2),
+        'expected_columns' => array_filter(array_map('trim', explode(',', (string) env(
+            'PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_EXPECTED_COLUMNS',
+            'TglLaporan,Jenis,STTon'
+        )))),
+    ],
+
     // Sawn timber: Label ST (Hidup) Detail
     'label_st_hidup_detail' => [
         'database_connection' => env('LABEL_ST_HIDUP_DETAIL_REPORT_DB_CONNECTION', env('DB_CONNECTION')),

@@ -69,6 +69,7 @@ use App\Http\Controllers\MutasiSTController;
 use App\Http\Controllers\OutputProduksiS4sPerGradeController;
 use App\Http\Controllers\PemakaianObatVacuumController;
 use App\Http\Controllers\PembelianStPerSupplierTonController;
+use App\Http\Controllers\PembelianStTimelineHarianTonController;
 use App\Http\Controllers\PembelianStTimelineTonController;
 use App\Http\Controllers\PenerimaanKayuBulatBulananPerSupplierController;
 use App\Http\Controllers\PenerimaanKayuBulatExtKgController;
@@ -783,6 +784,15 @@ Route::prefix('reports/sawn-timber')->name('reports.sawn-timber.')->group(functi
         Route::post('/preview-pdf', [PembelianStTimelineTonController::class, 'previewPdf'])->name('preview-pdf');
         Route::post('/preview', [PembelianStTimelineTonController::class, 'preview'])->name('preview');
         Route::post('/health', [PembelianStTimelineTonController::class, 'health'])->name('health');
+    });
+
+    /** Pembelian ST time line harian (Ton) routes. */
+    Route::prefix('pembelian-st-timeline-harian-ton')->name('pembelian-st-timeline-harian-ton.')->group(function (): void {
+        Route::get('/', [PembelianStTimelineHarianTonController::class, 'index'])->name('index');
+        Route::post('/download', [PembelianStTimelineHarianTonController::class, 'download'])->name('download');
+        Route::post('/preview-pdf', [PembelianStTimelineHarianTonController::class, 'previewPdf'])->name('preview-pdf');
+        Route::post('/preview', [PembelianStTimelineHarianTonController::class, 'preview'])->name('preview');
+        Route::post('/health', [PembelianStTimelineHarianTonController::class, 'health'])->name('health');
     });
 
     /** Label ST (Hidup) Detail routes. */
