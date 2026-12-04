@@ -154,6 +154,7 @@ use App\Services\Ascends\Shared\InventoryAnalysis\AdjustmentLemariReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockGsuPerGudangReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockGsuReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockRuReportService;
+use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockUcReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\DOCustomerBelumTerkirimReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\DOLemariBelumTerkirimReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\DOPerKategoriBelumTerkirimReportService;
@@ -243,6 +244,7 @@ final class CompanyReportRegistry
         'inventory_analysis.sales-by-item.penjualan-per-group-bulanan' => ['ru'],
         'inventory_analysis.sales-by-item.persentase-hpp-penjualan-per-item-family' => ['ru'],
         'inventory_analysis.stock-activities-summary.aktifitas-stock' => ['gsu', 'ru'],
+        'inventory_analysis.stock-activities-summary.aktifitas-stock-uc' => ['uc'],
     ];
 
     /** @var array<string, CompanyReportDefinition>|null */
@@ -1426,6 +1428,13 @@ final class CompanyReportRegistry
                 overrides: [
                     'ru' => ['service' => AktifitasStockRuReportService::class, 'view' => 'ascends.shared.inventory_analysis.stock_activities_summary.aktifitas_stock_ru.pdf'],
                 ],
+            ),
+            'inventory_analysis.stock-activities-summary.aktifitas-stock-uc' => new CompanyReportDefinition(
+                slug: 'inventory_analysis.stock-activities-summary.aktifitas-stock-uc',
+                service: AktifitasStockUcReportService::class,
+                view: 'ascends.shared.inventory_analysis.stock_activities_summary.aktifitas_stock_uc.pdf',
+                pdf: ['format' => 'A4', 'orientation' => 'landscape'],
+                filename: fn (array $data, string $company): string => 'Stock Activities Summary - Laporan Aktifitas Stock ('.$company.').pdf',
             ),
             'inventory_analysis.stock-activities-summary.aktifitas-stock-gsu-per-gudang' => new CompanyReportDefinition(
                 slug: 'inventory_analysis.stock-activities-summary.aktifitas-stock-gsu-per-gudang',

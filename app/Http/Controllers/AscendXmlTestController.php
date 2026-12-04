@@ -161,6 +161,7 @@ use App\Services\Ascends\Shared\InventoryAnalysis\AdjustmentLemariReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockGsuPerGudangReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockGsuReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockRuReportService;
+use App\Services\Ascends\Shared\InventoryAnalysis\AktifitasStockUcReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\DOCustomerBelumTerkirimReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\DOLemariBelumTerkirimReportService;
 use App\Services\Ascends\Shared\InventoryAnalysis\DOPerKategoriBelumTerkirimReportService;
@@ -5554,6 +5555,45 @@ class AscendXmlTestController extends Controller
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="Stock Activities Summary - Ringkasan Valuasi Persediaan ('.$company.').pdf"',
+        ]);
+    }
+
+    public function apiAktifitasStockUcPdf(
+        GenerateAscendsEmployeeListReportRequest $request,
+        AktifitasStockUcReportService $reportService,
+        PdfGenerator $pdfGenerator,
+    ) {
+        try {
+            $xmlPayload = $request->xmlPayload();
+            if ($xmlPayload === null) {
+                throw new RuntimeException('Data XML wajib dikirim dari Ascend saat request print PDF.');
+            }
+
+            $reportData = $reportService->buildReportDataFromXml(
+                $xmlPayload,
+                $request->xmlSourceLabel() ?? 'request xml payload',
+                $this->aktifitasStockRuFilters($request),
+            );
+            $company = trim((string) ($request->input('DB_CompanyName') ?? 'UC'));
+            $reportData['company'] = $company;
+            $reportData['title'] = 'Laporan Ringkasan Valuasi Persediaan';
+            $reportData = $this->applyAscendSystemFields($request, $reportData);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.inventory_analysis.stock_activities_summary.aktifitas_stock_uc.pdf', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'landscape',
+            'pdf_simple_tables' => false,
+        ]);
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="Stock Activities Summary - Laporan Aktifitas Stock ('.$company.').pdf"',
         ]);
     }
 

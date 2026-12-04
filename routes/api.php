@@ -781,6 +781,11 @@ Route::post(
 )->name('api.internal.ascends.shared.inventory_analysis.stock-activities-summary.aktifitas-stock-ru.pdf');
 
 Route::post(
+    '/internal/ascends/shared/inventory_analysis/stock-activities-summary/aktifitas-stock-uc/pdf',
+    [AscendXmlTestController::class, 'apiAktifitasStockUcPdf']
+)->name('api.internal.ascends.shared.inventory_analysis.stock-activities-summary.aktifitas-stock-uc.pdf');
+
+Route::post(
     '/internal/ascends/shared/inventory_analysis/stock-activities-summary/aktifitas-stock-gsu-per-gudang/pdf',
     [AscendXmlTestController::class, 'apiAktifitasStockGsuPerGudangPdf']
 )->name('api.internal.ascends.shared.inventory_analysis.stock-activities-summary.aktifitas-stock-gsu-per-gudang.pdf');

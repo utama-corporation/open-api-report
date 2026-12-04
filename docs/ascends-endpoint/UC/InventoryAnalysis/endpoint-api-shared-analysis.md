@@ -46,6 +46,7 @@ Nama user print pada footer dibaca dari parameter field `Sys_Username`.
 - Stock Activities Summary - Laporan HPP Dan Stock: `POST http://192.168.10.100:5006/api/internal/ascends/uc/inventory_analysis/stock-activities-summary/laporan-hpp-dan-stock/pdf`
 - Stock Activities Summary - Laporan Khusus Plastik Kabinet: `POST http://192.168.10.100:5006/api/internal/ascends/uc/inventory_analysis/stock-activities-summary/khusus-plastik-kabinet/pdf`
 - Stock Activities Summary - Ringkasan Valuasi Persediaan (Aktifitas Stock GSU): `POST http://192.168.10.100:5006/api/internal/ascends/uc/inventory_analysis/stock-activities-summary/aktifitas-stock/pdf` (tidak dipublikasikan untuk UC)
+- Stock Activities Summary - Laporan Aktifitas Stock (Aktifitas Stock UC): `POST http://192.168.10.100:5006/api/internal/ascends/uc/inventory_analysis/stock-activities-summary/aktifitas-stock-uc/pdf`
 - Stock Activities Summary - Ringkasan Valuasi Persediaan Per Gudang (Aktifitas Stock GSU Per Gudang): `POST http://192.168.10.100:5006/api/internal/ascends/uc/inventory_analysis/stock-activities-summary/aktifitas-stock-gsu-per-gudang/pdf`
 
 ## Endpoint UC Stock Balance
@@ -173,6 +174,7 @@ Contoh:
 - `Stock Activities Summary - Laporan HPP Dan Stock (UC).pdf`
 - `Stock Activities Summary - Laporan Khusus Plastik Kabinet (UC).pdf`
 - `Stock Activities Summary - Ringkasan Valuasi Persediaan (UC).pdf`
+- `Stock Activities Summary - Laporan Aktifitas Stock (UC).pdf`
 - `Stock Activities Summary - Laporan Ringkasan Valuasi Persediaan (UC).pdf`
 - `Stock Activities Summary - Ringkasan Valuasi Persediaan Per Gudang (UC).pdf`
 - `Purchase By Item - Laporan Ringkasan Pembelian (UC).pdf`
