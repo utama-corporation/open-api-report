@@ -448,7 +448,7 @@ final class CompanyReportRegistry
                 service: PelunasanCodReportService::class,
                 view: 'ascends.shared.custom_report.pelunasan_cod.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'landscape'],
-                filename: fn (array $data, string $company): string => 'Laporan Pelunasan COD ('.$company.').pdf',
+                filename: fn (array $data, string $company): string => 'Laporan Pelunasan COD & CBD ('.$company.').pdf',
             ),
             'custom-report.pembelian-kayu-per-periode' => new CompanyReportDefinition(
                 slug: 'custom-report.pembelian-kayu-per-periode',

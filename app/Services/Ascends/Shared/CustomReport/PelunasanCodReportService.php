@@ -8,53 +8,50 @@ use Throwable;
 use XMLReader;
 
 /**
- * Laporan Pelunasan COD.
+ * Laporan Pelunasan COD & CBD.
  *
- * Tahap awal: payload XML dicatat ke storage/logs agar struktur field dari
- * Ascend bisa diperiksa sebelum layout final ditentukan.
+ * Layout mengikuti Laporan Penjualan Harian COD & CBD: data dikelompokkan
+ * per Remark (Ket), dengan Grand Total dan blok tanda tangan.
  */
 class PelunasanCodReportService
 {
-    private const TITLE = 'Laporan Pelunasan COD';
+    private const TITLE = 'Laporan Pelunasan COD & CBD';
+
+    private const SECTION_ORDER = ['COD', 'CBD'];
 
     public function buildReportDataFromXml(string $xmlContents, string $sourceLabel = 'request xml payload', array $filters = []): array
+    {
+        $rows = $this->parseRows($xmlContents, $sourceLabel);
+
+        if ($rows === []) {
+            throw new RuntimeException('Data tidak ditemukan pada XML.');
+        }
+
+        $sections = $this->groupSections($rows);
+
+        return [
+            'title' => self::TITLE,
+            'company' => '',
+            'period_label' => $this->resolvePeriodLabel($filters, $rows),
+            'source_file' => $sourceLabel,
+            'sections' => $sections,
+            'grand_total_total' => round((float) array_sum(array_column($rows, 'total')), 2),
+            'grand_total_net' => round((float) array_sum(array_column($rows, 'net_total')), 2),
+            'grand_total_amount' => round((float) array_sum(array_column($rows, 'amount')), 2),
+            'grand_total_balance' => round((float) array_sum(array_column($rows, 'balance')), 2),
+            'printed_by' => trim((string) ($filters['Sys_Username'] ?? $filters['Sys_UserName'] ?? '')),
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function parseRows(string $xmlContents, string $sourceLabel): array
     {
         if (trim($xmlContents) === '') {
             throw new RuntimeException('Data XML kosong.');
         }
 
-        try {
-            $rows = $this->parseRows($xmlContents, $sourceLabel);
-        } catch (RuntimeException $exception) {
-            $this->logPayload($xmlContents, $sourceLabel, $filters, []);
-            throw $exception;
-        }
-
-        $this->logPayload($xmlContents, $sourceLabel, $filters, $rows);
-
-        if ($rows === []) {
-            throw new RuntimeException('Data <Table> tidak ditemukan pada XML.');
-        }
-
-        $company = trim((string) ($filters['DB_CompanyName'] ?? $filters['company'] ?? ''));
-
-        return [
-            'title' => self::TITLE,
-            'company' => $company,
-            'period_label' => $this->resolvePeriodLabel($filters, $rows),
-            'source_file' => $sourceLabel,
-            'printed_by' => trim((string) ($filters['Sys_Username'] ?? $filters['Sys_UserName'] ?? '')),
-            'headers' => array_keys($rows[0]),
-            'rows' => $rows,
-            'row_count' => count($rows),
-        ];
-    }
-
-    /**
-     * @return array<int, array<string, string>>
-     */
-    private function parseRows(string $xmlContents, string $sourceLabel): array
-    {
         $reader = new XMLReader;
         if (! @$reader->XML($xmlContents, null, LIBXML_NOCDATA | LIBXML_NONET)) {
             throw new RuntimeException("File XML tidak valid: {$sourceLabel}");
@@ -76,15 +73,35 @@ class PelunasanCodReportService
                 continue;
             }
 
-            $row = [];
-            foreach ($node->children() as $key => $value) {
-                $cleanKey = trim(str_replace('_x0020_', ' ', (string) $key));
-                $row[$cleanKey] = trim((string) $value);
+            $invoiceNumber = trim((string) $node->InvoiceNumber);
+            if ($invoiceNumber === '') {
+                continue;
             }
 
-            if ($row !== []) {
-                $rows[] = $row;
-            }
+            $total = (float) $node->Total;
+            $discAmount = (float) $node->Disc + (float) $node->Disc2;
+            $status = trim((string) $node->Status);
+            $invoiceDateRaw = trim((string) $node->InvoiceDate);
+            $paymentDateRaw = trim((string) $node->DateP);
+
+            $rows[] = [
+                'invoice_date' => $this->normalizeDate($invoiceDateRaw),
+                'invoice_number' => $invoiceNumber,
+                'customer_name' => trim((string) $node->CustomerName),
+                'city' => trim((string) $node->BillingCity),
+                'remark' => strtoupper(trim((string) $node->Ket)),
+                'payment_term' => (int) trim((string) $node->PaymentTerm),
+                'age' => (int) trim((string) $node->Age),
+                'total' => $total,
+                'disc_pct' => $total > 0 ? round($discAmount / $total * 100, 2) : 0.0,
+                'net_total' => (float) $node->NetTotal,
+                'payment_date' => $this->normalizeDate($paymentDateRaw),
+                'amount' => (float) $node->Amount,
+                'status' => $status !== '' ? $status : '-',
+                'balance' => (float) $node->Balance,
+                '_invoice_date' => $invoiceDateRaw,
+                '_payment_date' => $paymentDateRaw,
+            ];
         }
 
         $reader->close();
@@ -92,43 +109,23 @@ class PelunasanCodReportService
         return $rows;
     }
 
-    /**
-     * @param  array<string, mixed>  $filters
-     * @param  array<int, array<string, string>>  $rows
-     */
-    private function logPayload(string $xmlContents, string $sourceLabel, array $filters, array $rows): void
+    private function normalizeDate(string $value): string
     {
-        $logDir = storage_path('logs');
-        if (! is_dir($logDir)) {
-            @mkdir($logDir, 0775, true);
+        $value = trim($value);
+        if ($value === '') {
+            return '';
         }
 
-        // Payload terakhir disimpan utuh supaya semua field bisa diperiksa.
-        @file_put_contents($logDir.'/pelunasan-cod-last.xml', $xmlContents, LOCK_EX);
-
-        $safeFilters = $filters;
-        unset($safeFilters['xml'], $safeFilters['xml_file'], $safeFilters['xml_file_st'], $safeFilters['xml_file_kk_kt']);
-
-        foreach ($safeFilters as $key => $value) {
-            if (is_string($value) && strlen($value) > 1000) {
-                $safeFilters[$key] = substr($value, 0, 1000).'...';
-            }
+        try {
+            return Carbon::parse($value)->locale('id')->isoFormat('DD-MMM-YY');
+        } catch (Throwable) {
+            return $value;
         }
-
-        @file_put_contents($logDir.'/pelunasan-cod.log', json_encode([
-            'time' => now()->toIso8601String(),
-            'source' => $sourceLabel,
-            'xml_bytes' => strlen($xmlContents),
-            'filters' => $safeFilters,
-            'headers' => array_keys($rows[0] ?? []),
-            'row_count' => count($rows),
-            'sample_rows' => array_slice($rows, 0, 5),
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL, FILE_APPEND | LOCK_EX);
     }
 
     /**
      * @param  array<string, mixed>  $filters
-     * @param  array<int, array<string, string>>  $rows
+     * @param  array<int, array<string, mixed>>  $rows
      */
     private function resolvePeriodLabel(array $filters, array $rows): string
     {
@@ -141,17 +138,11 @@ class PelunasanCodReportService
 
         $dates = [];
         foreach ($rows as $row) {
-            foreach (['Tanggal', 'Tgl', 'Date', 'PaymentDate', 'TglPelunasan', 'TglBayar', 'InvoiceDate'] as $key) {
-                if (! isset($row[$key]) || trim($row[$key]) === '') {
-                    continue;
-                }
+            $date = $this->parseDate((string) ($row['_payment_date'] ?? ''))
+                ?? $this->parseDate((string) ($row['_invoice_date'] ?? ''));
 
-                $parsed = $this->parseDate($row[$key]);
-                if ($parsed !== null) {
-                    $dates[] = $parsed;
-                }
-
-                break;
+            if ($date !== null) {
+                $dates[] = $date;
             }
         }
 
@@ -179,5 +170,69 @@ class PelunasanCodReportService
         } catch (Throwable) {
             return null;
         }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function groupSections(array $rows): array
+    {
+        $groups = [];
+
+        foreach ($rows as $row) {
+            $key = $row['remark'] !== '' ? $row['remark'] : 'LAINNYA';
+
+            $groups[$key] ??= [
+                'label' => $key,
+                'rows' => [],
+                'total' => 0.0,
+                'net_total' => 0.0,
+                'amount' => 0.0,
+                'balance' => 0.0,
+            ];
+
+            $groups[$key]['rows'][] = $row;
+            $groups[$key]['total'] += $row['total'];
+            $groups[$key]['net_total'] += $row['net_total'];
+            $groups[$key]['amount'] += $row['amount'];
+            $groups[$key]['balance'] += $row['balance'];
+        }
+
+        uksort($groups, function (string $a, string $b): int {
+            $orderA = array_search($a, self::SECTION_ORDER, true);
+            $orderB = array_search($b, self::SECTION_ORDER, true);
+
+            $orderA = $orderA === false ? count(self::SECTION_ORDER) : $orderA;
+            $orderB = $orderB === false ? count(self::SECTION_ORDER) : $orderB;
+
+            return $orderA === $orderB ? strcmp($a, $b) : $orderA <=> $orderB;
+        });
+
+        $sections = [];
+        foreach ($groups as $group) {
+            usort($group['rows'], function (array $a, array $b): int {
+                $dateA = $this->parseDate((string) ($a['_payment_date'] ?? ''))
+                    ?? $this->parseDate((string) ($a['_invoice_date'] ?? ''));
+                $dateB = $this->parseDate((string) ($b['_payment_date'] ?? ''))
+                    ?? $this->parseDate((string) ($b['_invoice_date'] ?? ''));
+
+                $timeA = $dateA?->getTimestamp() ?? PHP_INT_MAX;
+                $timeB = $dateB?->getTimestamp() ?? PHP_INT_MAX;
+
+                return $timeA === $timeB
+                    ? strcmp((string) $a['invoice_number'], (string) $b['invoice_number'])
+                    : $timeA <=> $timeB;
+            });
+
+            $group['total'] = round($group['total'], 2);
+            $group['net_total'] = round($group['net_total'], 2);
+            $group['amount'] = round($group['amount'], 2);
+            $group['balance'] = round($group['balance'], 2);
+
+            $sections[] = $group;
+        }
+
+        return $sections;
     }
 }

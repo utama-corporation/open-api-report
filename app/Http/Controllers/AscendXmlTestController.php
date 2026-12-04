@@ -888,8 +888,8 @@ class AscendXmlTestController extends Controller
         ]);
 
         $filename = $company === ''
-            ? 'Laporan Pelunasan COD.pdf'
-            : 'Laporan Pelunasan COD ('.$company.').pdf';
+            ? 'Laporan Pelunasan COD & CBD.pdf'
+            : 'Laporan Pelunasan COD & CBD ('.$company.').pdf';
 
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
