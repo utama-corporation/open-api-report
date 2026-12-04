@@ -367,6 +367,11 @@ Route::post(
 )->name('api.internal.ascends.shared.custom-report.laporan-penjualan-harian-cod-cbd.pdf');
 
 Route::post(
+    '/internal/ascends/shared/custom-report/pelunasan-cod/pdf',
+    [AscendXmlTestController::class, 'apiSharedCustomReportPelunasanCodPdf']
+)->name('api.internal.ascends.shared.custom-report.pelunasan-cod.pdf');
+
+Route::post(
     '/internal/ascends/shared/custom-report/bank-account-daily-cash/pdf',
     [AscendXmlTestController::class, 'apiBankAccountDailyCashPdf']
 )->name('api.internal.ascends.shared.custom-report.bank-account-daily-cash.pdf');

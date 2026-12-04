@@ -30,6 +30,7 @@ use App\Services\Ascends\Shared\CustomReport\CheckPriceGroupA\DaftarHargaFurnitu
 use App\Services\Ascends\Shared\CustomReport\CheckPriceGroupA\DaftarHargaFurnitureSemiGrosirReportService;
 use App\Services\Ascends\Shared\CustomReport\CustomerOverLimitReportService;
 use App\Services\Ascends\Shared\CustomReport\DailySalesCodCbdReportService;
+use App\Services\Ascends\Shared\CustomReport\PelunasanCodReportService;
 use App\Services\Ascends\Shared\CustomReport\ItemDiscontinueReportService;
 use App\Services\Ascends\Shared\CustomReport\MonitoringSoSiTagihanReportService;
 use App\Services\Ascends\Shared\CustomReport\PembelianKayuPerPeriodeReportService;
@@ -843,6 +844,56 @@ class AscendXmlTestController extends Controller
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="Laporan Penjualan Harian COD & CBD ('.$company.').pdf"',
+        ]);
+    }
+
+    public function apiSharedCustomReportPelunasanCodPdf(
+        GenerateAscendsEmployeeListReportRequest $request,
+        PelunasanCodReportService $reportService,
+        PdfGenerator $pdfGenerator,
+    ) {
+        try {
+            $xmlPayload = $request->xmlPayload();
+            $sourceLabel = $request->xmlSourceLabel() ?? 'request xml payload';
+
+            if ($xmlPayload === null || trim($xmlPayload) === '') {
+                throw new RuntimeException('File XML (xml_file) wajib dikirim.');
+            }
+
+            $dbCompanyName = trim((string) $request->input('DB_CompanyName', ''));
+            $company = $dbCompanyName !== '' ? $this->normalizeSharedHrmCompany($dbCompanyName) : '';
+
+            $filters = array_merge(
+                $request->except(['xml', 'xml_file']),
+                $this->perDateFilters($request),
+                ['DB_CompanyName' => $company],
+            );
+
+            $reportData = $reportService->buildReportDataFromXml($xmlPayload, $sourceLabel, $filters);
+
+            $reportData['company'] = $company;
+            $reportData = $this->applyAscendSystemFields($request, $reportData);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.custom_report.pelunasan_cod.pdf', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'generatedByName' => $reportData['printed_by'] ?? 'sistem',
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'landscape',
+            'pdf_simple_tables' => false,
+        ]);
+
+        $filename = $company === ''
+            ? 'Laporan Pelunasan COD.pdf'
+            : 'Laporan Pelunasan COD ('.$company.').pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 

@@ -29,6 +29,7 @@ use App\Services\Ascends\Shared\CustomReport\CustomerOverLimitReportService;
 use App\Services\Ascends\Shared\CustomReport\DailySalesCodCbdReportService;
 use App\Services\Ascends\Shared\CustomReport\ItemDiscontinueReportService;
 use App\Services\Ascends\Shared\CustomReport\MonitoringSoSiTagihanReportService;
+use App\Services\Ascends\Shared\CustomReport\PelunasanCodReportService;
 use App\Services\Ascends\Shared\CustomReport\PembelianKayuPerPeriodeReportService;
 use App\Services\Ascends\Shared\CustomReport\PengirimanKursiDanMejaHarianReportService;
 use App\Services\Ascends\Shared\CustomReport\PengirimanLemariHarianReportService;
@@ -441,6 +442,13 @@ final class CompanyReportRegistry
                 view: 'ascends.shared.custom_report.monitoring_so_si_tagihan.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'portrait'],
                 filename: fn (array $data, string $company): string => 'Laporan Monitoring SO - SI - Tagihan ('.$company.').pdf',
+            ),
+            'custom-report.pelunasan-cod' => new CompanyReportDefinition(
+                slug: 'custom-report.pelunasan-cod',
+                service: PelunasanCodReportService::class,
+                view: 'ascends.shared.custom_report.pelunasan_cod.pdf',
+                pdf: ['format' => 'A4', 'orientation' => 'landscape'],
+                filename: fn (array $data, string $company): string => 'Laporan Pelunasan COD ('.$company.').pdf',
             ),
             'custom-report.pembelian-kayu-per-periode' => new CompanyReportDefinition(
                 slug: 'custom-report.pembelian-kayu-per-periode',
