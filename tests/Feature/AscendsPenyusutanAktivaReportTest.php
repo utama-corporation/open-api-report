@@ -56,11 +56,11 @@ XML;
         $this->assertSame('Dari 05-Nov-26 s/d 18-Nov-26', $reportData['period_label']);
     }
 
-    public function test_period_subtitle_falls_back_to_per_tanggal(): void
+    public function test_period_subtitle_falls_back_to_the_current_month_to_date(): void
     {
         $reportData = $this->buildReportData();
 
-        $this->assertSame('Per Tanggal : 23-Nov-26', $reportData['period_label']);
+        $this->assertSame('Dari 01-Nov-26 s/d 23-Nov-26', $reportData['period_label']);
     }
 
     /**

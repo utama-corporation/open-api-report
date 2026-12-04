@@ -78,6 +78,7 @@
         font-size: 10px;
         border-top: none;
         border-bottom: none;
+        vertical-align: middle;
     }
 
     .center {

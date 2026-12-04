@@ -57,25 +57,33 @@
             border: 1px solid #000;
         }
 
+        .data-table tr {
+            page-break-inside: avoid;
+        }
+
+        .category-block {
+            page-break-inside: avoid;
+        }
+
         .data-table th,
         .data-table td {
             border-left: 1px solid #000;
             border-right: 1px solid #000;
-            padding: 2px 4px;
+            padding: 1px 3px;
             vertical-align: middle;
             word-wrap: break-word;
         }
 
         .data-table th {
             font-weight: bold;
-            font-size: 11px;
+            font-size: 9px;
             text-align: center;
             border-top: 1px solid #000;
             border-bottom: 1px solid #000;
         }
 
         .data-table td {
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .center {
@@ -98,11 +106,21 @@
             background: #eef2f8;
         }
 
-        .grand-row td {
+        .section-header td {
+            font-weight: bold;
+            font-style: italic;
+            color: #9c111d;
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+            padding: 4px 3px;
+        }
+
+        .subtotal-row td,
+        .grand-total-row td {
             font-weight: bold;
             border-top: 1px solid #000;
             border-bottom: 1px solid #000;
-            font-size: 11px;
+            padding: 3px;
         }
 
         .empty-row td {
@@ -110,19 +128,45 @@
             font-style: italic;
             font-weight: bold;
             color: #9c111d;
-            font-size: 11px;
+            background: #c9d1df;
+            font-size: 10px;
             padding: 8px 4px;
         }
 
         .col-no {
+            width: 4%;
+        }
+
+        .col-kode {
+            width: 9%;
+        }
+
+        .col-nama {
+            width: 23%;
+        }
+
+        .col-tgl {
+            width: 8%;
+        }
+
+        .col-umur {
             width: 5%;
         }
 
-        .col-biaya,
-        .col-akum,
-        .col-penyusutan,
+        .col-biaya {
+            width: 13%;
+        }
+
+        .col-akum {
+            width: 14%;
+        }
+
+        .col-penyusutan {
+            width: 11%;
+        }
+
         .col-nilai {
-            width: 18%;
+            width: 13%;
         }
     </style>
 </head>
@@ -134,49 +178,14 @@
         | Laporan Daftar Penyusutan Aktiva Tetap
         |----------------------------------------------------------------------
         |
-        | Struktur data yang diharapkan:
-        |
-        | reportData = [
-        |     'company'       => string|null,       // nama perusahaan header
-        |     'title'         => string|null,       // judul laporan (fallbackTitle jika kosong)
-        |     'period_label'  => string|null,       // subtitle periode
-        |     'start_date'    => string|null,       // tanggal mulai (format bebas)
-        |     'end_date'      => string|null,       // tanggal akhir
-        |     'printed_by'    => string|null,       // username pencetak
-        |
-        |     // One row per category — values from category_subtotals
-        |     'grouped_rows' => [
-        |         'Bangunan Pabrik' => [...],
-        |         ...
-        |     ],
-        |
-        |     // Aggregated totals per category
-        |     'category_subtotals' => [
-        |         'Bangunan Pabrik' => [
-        |             'acquisition_cost'  => 0,
-        |             'accum_depreciation'=> 0,
-        |             'depreciation'      => 0,
-        |             'ending_value'      => 0,
-        |         ],
-        |         ...
-        |     ],
-        |
-        |     // Grand totals across all categories
-        |     'grand_totals' => [
-        |         'acquisition_cost'   => 0,
-        |         'accum_depreciation' => 0,
-        |         'depreciation'       => 0,
-        |         'ending_value'       => 0,
-        |     ],
-        | ]
+        | Satu baris per kategori aset berisi detail aset, dilanjutkan sub total
+        | kategori dan grand total. Sumber data: reportData['grouped_rows'] dan
+        | reportData['category_subtotals'] / reportData['grand_totals'].
         |
         | Filter referensi:
         | - Hanya tampilkan WHERE Acquisition Cost > 0
         | - Kategori 'MESIN & PERLATAN PABRIK' disaring
         | - Kode Asset yang diawali KP-004, MS-1360, MSP-141, TN-1010 disaring
-        |
-        | Urutan kolom:
-        | No | Kategori Asset | Biaya Akuisisi | Akumulasi Penyusutan | Penyusutan | Nilai Akhir
         |----------------------------------------------------------------------
         */
 
@@ -191,6 +200,20 @@
         $headerCompany = trim((string) ($company ?? $reportData['company'] ?? ''));
         $headerTitle = trim((string) ($title ?? $reportData['title'] ?? $fallbackTitle ?? ''));
         $headerSubtitle = trim((string) ($reportData['period_label'] ?? ($reportData['period']['label'] ?? '')));
+
+        if (!function_exists('fmtAmount_penyusutan_aktiva')) {
+            function fmtAmount_penyusutan_aktiva($value)
+            {
+                $v = (float) $value;
+                if ($v == 0.0) {
+                    return '-';
+                }
+                if ($v < 0) {
+                    return '- ' . number_format(abs($v), 2, ',', '.');
+                }
+                return number_format($v, 2, ',', '.');
+            }
+        }
     @endphp
 
     <h1 class="report-companyTitle">{{ $headerCompany }}</h1>
@@ -202,50 +225,75 @@
             <thead>
                 <tr>
                     <th class="col-no">No</th>
-                    <th>Kategori Asset</th>
+                    <th class="col-kode">Kode Asset</th>
+                    <th class="col-nama">Nama Asset</th>
+                    <th class="col-tgl">Tgl Perolehan</th>
+                    <th class="col-umur">Umur (Bln)</th>
                     <th class="col-biaya">Biaya Akuisisi</th>
                     <th class="col-akum">Akumulasi Penyusutan</th>
                     <th class="col-penyusutan">Penyusutan</th>
                     <th class="col-nilai">Nilai Akhir</th>
                 </tr>
             </thead>
-            <tbody>
-                @php $globalRowNumber = 0; @endphp
-                @foreach ($groupedRows as $categoryName => $rows)
-                    @php
-                        $globalRowNumber++;
-                        $sub = $categorySubtotals[$categoryName] ?? [];
-                    @endphp
-                    <tr class="{{ $globalRowNumber % 2 === 0 ? 'row-even' : 'row-odd' }}">
-                        <td class="center">{{ $globalRowNumber }}</td>
-                        <td>{{ $categoryName }}</td>
-                        <td class="number nowrap">
-                            {{ number_format((float) ($sub['acquisition_cost'] ?? 0), 2, ',', '.') }}
-                        </td>
-                        <td class="number nowrap">
-                            {{ number_format((float) ($sub['accum_depreciation'] ?? 0), 2, ',', '.') }}
-                        </td>
-                        <td class="number nowrap">
-                            {{ number_format((float) ($sub['depreciation'] ?? 0), 2, ',', '.') }}
-                        </td>
-                        <td class="number nowrap">
-                            {{ number_format((float) ($sub['ending_value'] ?? 0), 2, ',', '.') }}
-                        </td>
-                    </tr>
-                @endforeach
+        </table>
 
-                @php
-                    $gtAcq = (float) ($grandTotals['acquisition_cost'] ?? 0);
-                    $gtAccum = (float) ($grandTotals['accum_depreciation'] ?? 0);
-                    $gtDep = (float) ($grandTotals['depreciation'] ?? 0);
-                    $gtEnd = (float) ($grandTotals['ending_value'] ?? 0);
-                @endphp
-                <tr class="grand-row">
-                    <td colspan="2" class="center">Grand Total</td>
-                    <td class="number">{{ number_format($gtAcq, 2, ',', '.') }}</td>
-                    <td class="number">{{ number_format($gtAccum, 2, ',', '.') }}</td>
-                    <td class="number">{{ number_format($gtDep, 2, ',', '.') }}</td>
-                    <td class="number">{{ number_format($gtEnd, 2, ',', '.') }}</td>
+        @php $globalRowNumber = 0; @endphp
+        @foreach ($groupedRows as $categoryName => $rows)
+            @php
+                $sub = $categorySubtotals[$categoryName] ?? [];
+            @endphp
+            <div class="category-block">
+                <table class="data-table">
+                    <tbody>
+                        <tr class="section-header">
+                            <td colspan="9">{{ $categoryName }}</td>
+                        </tr>
+
+                        @forelse ($rows as $row)
+                            @php $globalRowNumber++; @endphp
+                            <tr class="{{ $globalRowNumber % 2 === 0 ? 'row-even' : 'row-odd' }}">
+                                <td class="col-no center">{{ $globalRowNumber }}</td>
+                                <td class="col-kode">{{ $row['Asset Code'] ?? '' }}</td>
+                                <td class="col-nama">{{ $row['Asset Name'] ?? '' }}</td>
+                                <td class="col-tgl center nowrap">{{ $row['Acquisition Date'] ?? '-' }}</td>
+                                <td class="col-umur center">{{ $row['Age (Months)'] ?? 0 }}</td>
+                                <td class="col-biaya number nowrap">{{ fmtAmount_penyusutan_aktiva($row['Acquisition Cost'] ?? 0) }}</td>
+                                <td class="col-akum number nowrap">{{ fmtAmount_penyusutan_aktiva($row['Accum Depreciation'] ?? 0) }}</td>
+                                <td class="col-penyusutan number nowrap">{{ fmtAmount_penyusutan_aktiva($row['Depreciation'] ?? 0) }}</td>
+                                <td class="col-nilai number nowrap">{{ fmtAmount_penyusutan_aktiva($row['Ending Value'] ?? 0) }}</td>
+                            </tr>
+                        @empty
+                            <tr class="empty-row">
+                                <td colspan="9">Tidak ada data.</td>
+                            </tr>
+                        @endforelse
+
+                        <tr class="subtotal-row">
+                            <td colspan="5" class="center">Sub Total</td>
+                            <td class="col-biaya number nowrap">{{ fmtAmount_penyusutan_aktiva($sub['acquisition_cost'] ?? 0) }}</td>
+                            <td class="col-akum number nowrap">{{ fmtAmount_penyusutan_aktiva($sub['accum_depreciation'] ?? 0) }}</td>
+                            <td class="col-penyusutan number nowrap">{{ fmtAmount_penyusutan_aktiva($sub['depreciation'] ?? 0) }}</td>
+                            <td class="col-nilai number nowrap">{{ fmtAmount_penyusutan_aktiva($sub['ending_value'] ?? 0) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        @endforeach
+
+        @php
+            $gtAcq = (float) ($grandTotals['acquisition_cost'] ?? 0);
+            $gtAccum = (float) ($grandTotals['accum_depreciation'] ?? 0);
+            $gtDep = (float) ($grandTotals['depreciation'] ?? 0);
+            $gtEnd = (float) ($grandTotals['ending_value'] ?? 0);
+        @endphp
+        <table class="data-table">
+            <tbody>
+                <tr class="grand-total-row">
+                    <td colspan="5" class="center">Grand Total</td>
+                    <td class="col-biaya number nowrap">{{ fmtAmount_penyusutan_aktiva($gtAcq) }}</td>
+                    <td class="col-akum number nowrap">{{ fmtAmount_penyusutan_aktiva($gtAccum) }}</td>
+                    <td class="col-penyusutan number nowrap">{{ fmtAmount_penyusutan_aktiva($gtDep) }}</td>
+                    <td class="col-nilai number nowrap">{{ fmtAmount_penyusutan_aktiva($gtEnd) }}</td>
                 </tr>
             </tbody>
         </table>
@@ -253,7 +301,7 @@
         <table class="data-table">
             <tbody>
                 <tr class="empty-row">
-                    <td colspan="6">Tidak ada data.</td>
+                    <td colspan="9">Tidak ada data.</td>
                 </tr>
             </tbody>
         </table>

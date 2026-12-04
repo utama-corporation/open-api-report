@@ -132,6 +132,23 @@ class CompanyReportController extends Controller
             // Client DB_CompanyName is ignored; the route prefix decides the company.
             $filters = $this->canonicalizeFilters($request->all());
 
+            if ($definition->slug === 'fixed_asset.asset_summary.penyusutan_aktiva') {
+                $params = $request->except(['xml', 'xml_file']);
+
+                // Log diam-diam sampai Ascend mulai mengirim parameter selain XML.
+                if ($params !== []) {
+                    $headers = $request->headers->all();
+                    unset($headers['authorization'], $headers['cookie']);
+
+                    @file_put_contents(storage_path('logs/penyusutan-filters.log'), json_encode([
+                        'time' => now()->toIso8601String(),
+                        'keys' => array_keys($request->all()),
+                        'params' => $params,
+                        'headers' => $headers,
+                    ], JSON_UNESCAPED_SLASHES).PHP_EOL, FILE_APPEND | LOCK_EX);
+                }
+            }
+
             if ($definition->slug === 'inventory_analysis.stock-activities-summary.aktifitas-stock') {
                 $extraKeys = array_values(array_diff(array_keys($request->all()), ['xml', 'xml_file']));
 

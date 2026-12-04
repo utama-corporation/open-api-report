@@ -150,7 +150,7 @@ class PenyusutanAktivaReportService
         $acqDate = trim((string) ($row['Acquisition Date'] ?? ''));
         if ($acqDate !== '') {
             try {
-                $acqDate = Carbon::parse($acqDate)->format('d/m/Y');
+                $acqDate = Carbon::parse($acqDate)->locale('id')->isoFormat('DD-MMM-YY');
             } catch (Throwable) {
                 $acqDate = '-';
             }
@@ -239,12 +239,14 @@ class PenyusutanAktivaReportService
             }
         }
 
-        $label = Carbon::now()->locale('id')->isoFormat('DD-MMM-YY');
+        // Ascend hanya mengirim XML tanpa tanggal: pakai bulan berjalan sampai hari ini.
+        $start = Carbon::now()->startOfMonth();
+        $end = Carbon::today();
 
         return [
-            'start' => $label,
-            'end' => $label,
-            'label' => 'Per Tanggal : '.$label,
+            'start' => $start->locale('id')->isoFormat('DD-MMM-YY'),
+            'end' => $end->locale('id')->isoFormat('DD-MMM-YY'),
+            'label' => 'Dari '.$start->locale('id')->isoFormat('DD-MMM-YY').' s/d '.$end->locale('id')->isoFormat('DD-MMM-YY'),
         ];
     }
 }

@@ -46,7 +46,7 @@ Fallback kompatibilitas lama:
 
 - `Date.StartDate` + `Date.EndDate`: periode laporan penyusutan, contoh `2026-01-01` sampai `2026-01-31`.
 - Alias yang diterima: `Date_StartDate` + `Date_EndDate`, `StartDate` + `EndDate`, `start_date` + `end_date`.
-- Jika tidak dikirim, sistem memakai tanggal paling awal sampai paling akhir yang tersedia di data XML.
+- Jika tidak dikirim, sistem memakai tanggal 1 bulan berjalan sampai hari ini.
 
 Catatan: Kategori `MESIN & PERLATAN PABRIK` tidak ditampilkan. Kode aset dengan prefix `KP-004`, `MS-1360`, `MSP-141`, dan `TN-1010` juga tidak ditampilkan.
 
