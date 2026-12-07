@@ -7387,8 +7387,12 @@ class AscendXmlTestController extends Controller
             }
 
             try {
-                $parsed = Carbon::parse($value);
+                $parsed = $this->parseXmlDate($value);
             } catch (\Throwable) {
+                continue;
+            }
+
+            if ($parsed === null) {
                 continue;
             }
 
@@ -7409,6 +7413,23 @@ class AscendXmlTestController extends Controller
         usort($dates, static fn (Carbon $a, Carbon $b): int => $a->lt($b) ? -1 : 1);
 
         return $dates[count($dates) - 1];
+    }
+
+    private function parseXmlDate(string $value): ?Carbon
+    {
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^\d{1,2}/\d{1,2}/\d{4}$#', $value) === 1) {
+            try {
+                return Carbon::createFromFormat('d/m/Y', $value);
+            } catch (\Throwable) {
+            }
+        }
+
+        try {
+            return Carbon::parse($value);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     public function apiSharedGeneralLedgerRekapBiayaLabaRugiPdf(
