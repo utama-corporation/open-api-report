@@ -212,13 +212,15 @@
                 </tr>
             </thead>
             <tbody>
+                @php $globalRow = 0; @endphp
                 @if (count($summary) > 0)
                     <tr class="section-header">
                         <td colspan="6">PENJUALAN</td>
                     </tr>
 
                     @foreach ($summary as $row)
-                        <tr class="{{ ! empty($row['is_total']) ? 'section-subtotal' : 'indent-item' }}">
+                        @php $globalRow++; @endphp
+                        <tr class="{{ ! empty($row['is_total']) ? 'section-subtotal' : 'indent-item ' . ($globalRow % 2 === 0 ? 'row-even' : 'row-odd') }}">
                             <td>{{ (string) ($row['label'] ?? '') }}</td>
                             <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laporan_laba_rugi_gsu_v2($row['amount_b'] ?? 0) }}</td>
                             <td class="number nowrap"></td>
@@ -229,7 +231,6 @@
                     @endforeach
                 @endif
 
-                @php $globalRow = 0; @endphp
                 @foreach ($groups as $group)
                     <tr class="section-header">
                         <td colspan="6">{{ (string) ($group['name'] ?? '') }}</td>

@@ -31,9 +31,12 @@ class LaporanLabaRugiGsuV2DbReportService
         }
 
         $start = $this->parseDateSafe($startDate);
-        $end = $this->parseDateSafe($endDate)
-            ?? $start?->copy()->endOfMonth()
-            ?? now();
+        $end = $this->parseDateSafe($endDate) ?? $start?->copy()->endOfMonth();
+
+        if ($start === null && $end === null) {
+            $end = $this->latestVoucherDate($database) ?? now();
+            $start = $end->copy()->startOfMonth();
+        }
 
         $bulanB = $end->copy()->startOfMonth();
         $bulanA = $bulanB->copy()->subMonthNoOverflow()->startOfMonth();
@@ -79,6 +82,23 @@ class LaporanLabaRugiGsuV2DbReportService
         }
 
         return $this->builder->buildReportDataFromRows($normalized, $effectiveStart, $effectiveEnd, $periodLabel);
+    }
+
+    private function latestVoucherDate(string $database): ?Carbon
+    {
+        $row = DB::connection('sqlsrv')->selectOne(
+            "SELECT MAX(h.VoucherDate) AS latest
+             FROM {$database}.dbo.AC_JournalDetails d
+             JOIN {$database}.dbo.AC_JournalHeader h ON h.VoucherID = d.VoucherID
+             JOIN {$database}.dbo.AC_Accounts a ON a.AccountID = d.AccountID
+             WHERE LEFT(a.AccountCode, 3) IN ('411', '431', '451', '516')"
+        );
+
+        if ($row === null || $row->latest === null) {
+            return null;
+        }
+
+        return Carbon::parse($row->latest);
     }
 
     private function parseDateSafe(string $date): ?Carbon

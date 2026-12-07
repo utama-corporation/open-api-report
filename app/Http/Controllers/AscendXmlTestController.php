@@ -7324,43 +7324,64 @@ class AscendXmlTestController extends Controller
             ?? ''
         ));
 
-        if ($start === '' || $end === '') {
-            [$xmlStart, $xmlEnd] = $this->extractDatesFromXml($request->xmlPayload());
-
-            $start = $start !== '' ? $start : $xmlStart;
-            $end = $end !== '' ? $end : $xmlEnd;
+        if ($start !== '' || $end !== '') {
+            return [$start, $end];
         }
 
-        return [$start, $end];
+        $latest = null;
+
+        $file = $request->file('xml_file');
+        if ($file !== null && $file->isValid()) {
+            $latest = $this->extractLatestDateFromXmlFile((string) $file->getRealPath());
+        }
+
+        if ($latest === null && is_string($request->input('xml'))) {
+            $latest = $this->extractLatestDateFromXml((string) $request->input('xml'));
+        }
+
+        if ($latest !== null) {
+            // Laporan bulanan: pakai bulan dari tanggal terbaru, bukan min/max XML.
+            return [
+                $latest->copy()->startOfMonth()->format('d/m/Y'),
+                $latest->copy()->endOfMonth()->format('d/m/Y'),
+            ];
+        }
+
+        return ['', ''];
     }
 
-    /**
-     * @return array{0: string, 1: string}
-     */
-    private function extractDatesFromXml(?string $xmlContents): array
+    private function extractLatestDateFromXmlFile(string $path): ?Carbon
     {
-        if ($xmlContents === null || trim($xmlContents) === '') {
-            return ['', ''];
+        $size = @filesize($path);
+        if ($size === false || $size <= 0) {
+            return null;
         }
 
-        $reader = new \XMLReader;
-        if (! @$reader->XML($xmlContents, null, LIBXML_NOCDATA | LIBXML_NONET)) {
-            return ['', ''];
+        $read = min($size, 2 * 1024 * 1024);
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) {
+            return null;
         }
+
+        @fseek($handle, -$read, SEEK_END);
+        $tail = @fread($handle, $read);
+        fclose($handle);
+
+        return is_string($tail) ? $this->extractLatestDateFromXml($tail) : null;
+    }
+
+    private function extractLatestDateFromXml(string $xmlContents): ?Carbon
+    {
+        if (trim($xmlContents) === '') {
+            return null;
+        }
+
+        preg_match_all('/<([^>]*(?:Date|date|Tanggal|tanggal)[^>]*)>([^<]+)</', $xmlContents, $matches);
 
         $voucherDates = [];
         $otherDates = [];
-        while ($reader->read()) {
-            if ($reader->nodeType !== \XMLReader::ELEMENT) {
-                continue;
-            }
-
-            $name = strtolower($reader->name);
-            if (! str_contains($name, 'date') && ! str_contains($name, 'tanggal')) {
-                continue;
-            }
-
-            $value = trim($reader->readString());
+        foreach ($matches[1] ?? [] as $index => $tag) {
+            $value = trim((string) ($matches[2][$index] ?? ''));
             if ($value === '') {
                 continue;
             }
@@ -7371,24 +7392,23 @@ class AscendXmlTestController extends Controller
                 continue;
             }
 
-            if (str_contains($name, 'voucher') || str_contains($name, 'tanggal')) {
+            // Prioritaskan Voucher Date; Create/Last Modified Date bisa beda bulan.
+            if (stripos($tag, 'voucher') !== false || stripos($tag, 'tanggal') !== false) {
                 $voucherDates[] = $parsed;
             } else {
                 $otherDates[] = $parsed;
             }
         }
 
-        $reader->close();
-
         $dates = $voucherDates !== [] ? $voucherDates : $otherDates;
 
         if ($dates === []) {
-            return ['', ''];
+            return null;
         }
 
         usort($dates, static fn (Carbon $a, Carbon $b): int => $a->lt($b) ? -1 : 1);
 
-        return [$dates[0]->format('d/m/Y'), $dates[count($dates) - 1]->format('d/m/Y')];
+        return $dates[count($dates) - 1];
     }
 
     public function apiSharedGeneralLedgerRekapBiayaLabaRugiPdf(
