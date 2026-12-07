@@ -175,14 +175,14 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th style="width:14%">Pelanggan</th>
-                        <th style="width:12%">No. Invoice</th>
-                        <th style="width:12%">Tgl. Invoice</th>
-                        <th style="width:12%">Tgl. Voucher</th>
-                        <th style="width:13%">Nilai Invoice</th>
-                        <th style="width:13%">Total Bayar</th>
+                        <th style="width:15%">Customer</th>
+                        <th style="width:14%">No.<br />Invoice</th>
+                        <th style="width:11%">Tgl.<br />Invoice</th>
+                        <th style="width:11%">Tgl.<br />Voucher</th>
+                        <th style="width:13%">Nilai<br />Invoice</th>
+                        <th style="width:13%">Total<br />Bayar</th>
                         <th style="width:5%">Umur</th>
-                        <th style="width:10%">Ket. Hari</th>
+                        <th style="width:9%">Ket. Hari</th>
                         <th style="width:12%">Status</th>
                     </tr>
                 </thead>
@@ -196,7 +196,7 @@
                 @foreach ($salesman['records'] as $idx => $record)
                     <tr class="{{ ($salesmanIdx + $idx) % 2 === 0 ? 'row-odd' : 'row-even' }}">
                         <td>{{ $record['customer_name'] }}</td>
-                        <td>{{ $record['item_ref'] }}</td>
+                        <td class="center">{{ $record['item_ref'] }}</td>
                         <td class="center">{{ fmtDate_finance_receipt_voucher_details_pelunasan($record['item_date']) }}</td>
                         <td class="center">{{ fmtDate_finance_receipt_voucher_details_pelunasan($record['voucher_date']) }}</td>
                         <td class="number nowrap {{ ($record['line_total'] ?? 0) < 0 ? 'number-negative' : '' }}">
@@ -205,7 +205,7 @@
                         <td class="number nowrap {{ ($record['total_voucher'] ?? 0) < 0 ? 'number-negative' : '' }}">
                             {{ fmtAmount_finance_receipt_voucher_details_pelunasan($record['total_voucher']) }}
                         </td>
-                        <td class="number">{{ (int) ($record['age'] ?? 0) }}</td>
+                        <td class="center">{{ (int) ($record['age'] ?? 0) }}</td>
                         <td class="center">{{ $record['ket_hari'] ?: '' }}</td>
                         <td class="center"
                             style=" {{ $record['status'] === 'Belum Lunas' ? 'color: #9c111d; font-weight: bold;' : '' }}">

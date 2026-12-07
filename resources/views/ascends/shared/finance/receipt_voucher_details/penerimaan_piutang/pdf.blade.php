@@ -117,6 +117,37 @@
             white-space: nowrap;
         }
 
+        .nilai-bayar-cell {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .data-table .nilai-bayar-cell td {
+            border: 0;
+            padding: 0;
+        }
+
+        .data-table .nilai-bayar-cell .nilai-bayar-check {
+            width: 16px;
+            vertical-align: middle;
+        }
+
+        .nilai-bayar-box {
+            width: 13px;
+            height: 10px;
+            border-collapse: collapse;
+        }
+
+        .data-table .nilai-bayar-box td {
+            width: 13px;
+            height: 10px;
+            border: 1px solid #000;
+            padding: 0;
+            font-size: 1px;
+            line-height: 1;
+        }
+
 
 
         .signature-table {
@@ -206,10 +237,10 @@
                 <thead>
                     <tr>
                         <th style="width:8%">Nama Sales</th>
-                        <th style="width:16%">Nama Customer</th>
-                        <th style="width:12%">No Sales Invoice</th>
-                        <th style="width:9%">Tgl Sales Invoice</th>
-                        <th style="width:9%">Tgl Bayar</th>
+                        <th style="width:15%">Customer</th>
+                        <th style="width:12%">No. Sales Invoice</th>
+                        <th style="width:9%">Tgl. Sales Invoice</th>
+                        <th style="width:9%">Tgl. Bayar</th>
                         <th style="width:4%">Lama Piutang</th>
                         <th style="width:9%">Nilai Sales Invoice</th>
                         <th style="width:9%">Nilai Bayar</th>
@@ -223,18 +254,37 @@
                 <tr class="{{ $index % 2 === 0 ? 'row-odd' : 'row-even' }}">
                     <td>{{ $record['sales_person'] !== '-' ? $record['sales_person'] : '' }}</td>
                     <td>{{ $record['customer_name'] }}</td>
-                    <td>{{ $record['item_ref'] }}</td>
-                    <td class="center">{{ fmtDate_finance_receipt_voucher_details_penerimaan_piutang($record['item_date']) }}</td>
-                    <td class="center">{{ fmtDate_finance_receipt_voucher_details_penerimaan_piutang($record['voucher_date']) }}</td>
+                    <td class="center">{{ $record['item_ref'] }}</td>
+                    <td class="center">
+                        {{ fmtDate_finance_receipt_voucher_details_penerimaan_piutang($record['item_date']) }}
+                    </td>
+                    <td class="center">
+                        {{ fmtDate_finance_receipt_voucher_details_penerimaan_piutang($record['voucher_date']) }}
+                    </td>
                     <td class="center">{{ (int) ($record['lama_piutang'] ?? 0) }}</td>
                     <td class="number nowrap {{ ($record['item_amount'] ?? 0) < 0 ? 'number-negative' : '' }}">
                         {{ fmtAmount_finance_receipt_voucher_details_penerimaan_piutang($record['item_amount']) }}
                     </td>
-                    <td class="number nowrap {{ ($record['nilai_bayar'] ?? 0) < 0 ? 'number-negative' : '' }}">
-                        {{ fmtAmount_finance_receipt_voucher_details_penerimaan_piutang($record['nilai_bayar']) }}
+                    <td class="nowrap">
+                        <table class="nilai-bayar-cell">
+                            <tr>
+                                <td class="nilai-bayar-check">
+                                    <table class="nilai-bayar-box">
+                                        <tr>
+                                            <td>&nbsp;</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td
+                                    class="number nowrap {{ ($record['nilai_bayar'] ?? 0) < 0 ? 'number-negative' : '' }}">
+                                    {{ fmtAmount_finance_receipt_voucher_details_penerimaan_piutang($record['nilai_bayar']) }}
+                                </td>
+                            </tr>
+                        </table>
                     </td>
                     <td class="number nowrap {{ ($record['total_nilai_bayar'] ?? 0) < 0 ? 'number-negative' : '' }}">
-                        {{-- {{ fmtAmount_finance_receipt_voucher_details_penerimaan_piutang($record['total_nilai_bayar']) }} --}}
+                        {{-- {{ fmtAmount_finance_receipt_voucher_details_penerimaan_piutang($record['total_nilai_bayar'])
+                        }} --}}
                     </td>
                     <td class="center">{{ $record['payment_method'] ?: '' }}</td>
                     <td class="nowrap">{{ $record['gab_ket'] ?: '' }}</td>

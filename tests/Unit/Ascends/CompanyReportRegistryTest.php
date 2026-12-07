@@ -61,8 +61,8 @@ class CompanyReportRegistryTest extends TestCase
         ]));
         sort($paths);
 
-        // Four diagram slugs are merged into their list reports; 183 shared paths collapse to 162 slugs.
-        $this->assertSame(162, count($paths));
+        // Four diagram slugs are merged into their list reports; 184 shared paths collapse to 169 slugs.
+        $this->assertSame(169, count($paths));
         $this->assertSame($paths, array_keys(CompanyReportRegistry::all()));
         $this->assertNotNull(CompanyReportRegistry::get('general_ledger.trial_balance_monthly.arus-kas'));
         $this->assertSame(['gsu', 'ru'], CompanyReportRegistry::allowedCompanies('finance.receivable-summary.umur-piutang'));
@@ -202,7 +202,11 @@ class CompanyReportRegistryTest extends TestCase
             $slug = str_replace('/pdf', '', $slug);
             $slug = str_replace('/', '.', $slug);
 
-            return preg_replace('/-(gsu|ru|uc)$/', '', $slug);
+            // Nama laporan bisa berakhiran kode company (mis. aktifitas-stock-uc);
+            // hanya buang sufiks bila laporan itu memang tidak terdaftar apa adanya.
+            return CompanyReportRegistry::get($slug) !== null
+                ? $slug
+                : preg_replace('/-(gsu|ru|uc)$/', '', $slug);
         }, $paths);
 
         return array_values(array_unique($slugs));

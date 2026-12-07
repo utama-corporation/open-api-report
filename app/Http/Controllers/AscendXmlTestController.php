@@ -75,6 +75,8 @@ use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaKotorRu12BulanR
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaKotorRuReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaRugiUCReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuReportService;
+use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuV2DbReportService;
+use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuV2ReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiRuReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiUcReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\PendapatanDanBiayaLainBaruReportService;
@@ -7198,6 +7200,195 @@ class AscendXmlTestController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="Journal Details - Laporan Laba Rugi ('.$company.').pdf"',
         ]);
+    }
+
+    public function apiSharedGeneralLedgerLaporanLabaRugiGsuV2Pdf(
+        GenerateAscendsEmployeeListReportRequest $request,
+        LaporanLabaRugiGsuV2ReportService $reportService,
+        PdfGenerator $pdfGenerator,
+    ) {
+        try {
+            $xmlPayload = $request->xmlPayload();
+            $sourceLabel = $request->xmlSourceLabel() ?? 'request xml payload';
+
+            if ($xmlPayload === null || trim($xmlPayload) === '') {
+                throw new RuntimeException('File XML (xml_file) wajib dikirim.');
+            }
+
+            $dbCompanyName = trim((string) $request->input('DB_CompanyName', ''));
+            if ($dbCompanyName === '') {
+                throw new RuntimeException('Field DB_CompanyName wajib dikirim.');
+            }
+
+            $company = $this->normalizeSharedHrmCompany($dbCompanyName);
+
+            $allInput = $request->all();
+            $rawStartDate = $allInput['Date.StartDate'] ?? $allInput['Date_StartDate'] ?? $allInput['StartDate'] ?? '';
+            $rawEndDate = $allInput['Date.EndDate'] ?? $allInput['Date_EndDate'] ?? $allInput['EndDate'] ?? '';
+
+            $reportData = $reportService->buildReportDataFromXml(
+                $xmlPayload,
+                $sourceLabel,
+                [
+                    'company' => $company,
+                    'Date.StartDate' => $rawStartDate,
+                    'Date.EndDate' => $rawEndDate,
+                ]
+            );
+
+            $reportData['company'] = $company;
+            $reportData = $this->applyAscendSystemFields($request, $reportData);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.general_ledger.journal_details.laporan_laba_rugi_gsu.pdf-2', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'portrait',
+            'pdf_simple_tables' => false,
+            'pdf_column_count' => 6,
+        ]);
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="Journal Details - Laporan Laba Rugi 2 ('.$company.').pdf"',
+        ]);
+    }
+
+    public function apiGeneralLedgerLaporanLabaRugiGsuV2DbPdf(
+        GenerateAscendsEmployeeListReportRequest $request,
+        LaporanLabaRugiGsuV2DbReportService $reportService,
+        PdfGenerator $pdfGenerator,
+        string $company,
+    ) {
+        try {
+            $company = $this->normalizeSharedHrmCompany($company);
+            [$startDate, $endDate] = $this->resolveAscendsReportDates($request);
+
+            $reportData = $reportService->buildReportData($company, $startDate, $endDate);
+            $reportData['company'] = $company;
+            $reportData = $this->applyAscendSystemFields($request, $reportData);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.general_ledger.journal_details.laporan_laba_rugi_gsu.pdf-2', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'portrait',
+            'pdf_simple_tables' => false,
+            'pdf_column_count' => 6,
+        ]);
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="Journal Details - Laporan Laba Rugi 2 ('.$company.').pdf"',
+        ]);
+    }
+
+    /**
+     * Periode mengikuti pilihan di Ascend: field request dulu, lalu
+     * fallback ke elemen tanggal pada XML (mis. Voucher Date).
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function resolveAscendsReportDates(GenerateAscendsEmployeeListReportRequest $request): array
+    {
+        $all = $request->all();
+
+        $start = trim((string) (
+            $all['Date.StartDate']
+            ?? $all['Date_StartDate']
+            ?? $all['ItemDate.StartDate']
+            ?? $all['ItemDate_StartDate']
+            ?? $all['ReceiptVoucherDate.StartDate']
+            ?? $all['ReceiptVoucherDate_StartDate']
+            ?? $all['StartDate']
+            ?? $all['start_date']
+            ?? ''
+        ));
+        $end = trim((string) (
+            $all['Date.EndDate']
+            ?? $all['Date_EndDate']
+            ?? $all['ItemDate.EndDate']
+            ?? $all['ItemDate_EndDate']
+            ?? $all['ReceiptVoucherDate.EndDate']
+            ?? $all['ReceiptVoucherDate_EndDate']
+            ?? $all['EndDate']
+            ?? $all['end_date']
+            ?? ''
+        ));
+
+        if ($start === '' || $end === '') {
+            [$xmlStart, $xmlEnd] = $this->extractDatesFromXml($request->xmlPayload());
+
+            $start = $start !== '' ? $start : $xmlStart;
+            $end = $end !== '' ? $end : $xmlEnd;
+        }
+
+        return [$start, $end];
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function extractDatesFromXml(?string $xmlContents): array
+    {
+        if ($xmlContents === null || trim($xmlContents) === '') {
+            return ['', ''];
+        }
+
+        $reader = new \XMLReader;
+        if (! @$reader->XML($xmlContents, null, LIBXML_NOCDATA | LIBXML_NONET)) {
+            return ['', ''];
+        }
+
+        $voucherDates = [];
+        $otherDates = [];
+        while ($reader->read()) {
+            if ($reader->nodeType !== \XMLReader::ELEMENT) {
+                continue;
+            }
+
+            $name = strtolower($reader->name);
+            if (! str_contains($name, 'date') && ! str_contains($name, 'tanggal')) {
+                continue;
+            }
+
+            $value = trim($reader->readString());
+            if ($value === '') {
+                continue;
+            }
+
+            try {
+                $parsed = Carbon::parse($value);
+            } catch (\Throwable) {
+                continue;
+            }
+
+            if (str_contains($name, 'voucher') || str_contains($name, 'tanggal')) {
+                $voucherDates[] = $parsed;
+            } else {
+                $otherDates[] = $parsed;
+            }
+        }
+
+        $reader->close();
+
+        $dates = $voucherDates !== [] ? $voucherDates : $otherDates;
+
+        if ($dates === []) {
+            return ['', ''];
+        }
+
+        usort($dates, static fn (Carbon $a, Carbon $b): int => $a->lt($b) ? -1 : 1);
+
+        return [$dates[0]->format('d/m/Y'), $dates[count($dates) - 1]->format('d/m/Y')];
     }
 
     public function apiSharedGeneralLedgerRekapBiayaLabaRugiPdf(

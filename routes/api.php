@@ -246,11 +246,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/openapi.json', [OpenApiController::class, 'index'])->name('api.openapi');
 
-
-
-
-
-
 Route::post(
     '/internal/ascends/shared/hrm/karyawan-masuk-per-departemen-per-tanggal-masuk/pdf',
     [AscendXmlTestController::class, 'apiSharedHrmKaryawanMasukPerDepartemenPerTanggalMasukPdf']
@@ -645,16 +640,6 @@ Route::post(
     ->whereIn('report', CompanyReportRegistry::HRM_REPORTS)
     ->name('api.internal.ascends.shared.hrm.report.pdf');
 
-
-
-
-
-
-
-
-
-
-
 Route::post(
     '/internal/ascends/ru/sales/sales-invoice/pdf',
     [AscendXmlTestController::class, 'apiSalesInvoicePdf']
@@ -904,6 +889,17 @@ Route::post(
     '/internal/ascends/shared/general_ledger/journal_details/laporan-laba-rugi-gsu/pdf',
     [AscendXmlTestController::class, 'apiSharedGeneralLedgerLaporanLabaRugiGsuPdf']
 )->name('api.internal.ascends.shared.general_ledger.journal_details.laporan-laba-rugi-gsu.pdf');
+
+Route::post(
+    '/internal/ascends/shared/general_ledger/journal_details/laporan-laba-rugi-2/pdf',
+    [AscendXmlTestController::class, 'apiSharedGeneralLedgerLaporanLabaRugiGsuV2Pdf']
+)->name('api.internal.ascends.shared.general_ledger.journal_details.laporan-laba-rugi-2.pdf');
+
+Route::post(
+    '/internal/ascends/{company}/general_ledger/journal_details/laporan-laba-rugi-2/db/pdf',
+    [AscendXmlTestController::class, 'apiGeneralLedgerLaporanLabaRugiGsuV2DbPdf']
+)->whereIn('company', ['gsu', 'ru', 'uc'])
+    ->name('api.internal.ascends.company.general_ledger.laporan-laba-rugi-2.db.pdf');
 
 Route::post(
     '/internal/ascends/shared/general_ledger/journal_details/rekap-biaya-laba-rugi/pdf',

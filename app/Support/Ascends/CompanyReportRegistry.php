@@ -73,6 +73,7 @@ use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaKotorRu12BulanR
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaKotorRuReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaRugiUCReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuReportService;
+use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuV2ReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiRuReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiUcReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\PendapatanDanBiayaLainBaruReportService;
@@ -762,6 +763,13 @@ final class CompanyReportRegistry
                     'uc' => ['service' => LaporanLabaRugiUcReportService::class, 'view' => 'ascends.shared.general_ledger.journal_details.laporan_laba_rugi_uc.pdf'],
                 ],
             ),
+            'general_ledger.journal_details.laporan-laba-rugi-2' => new CompanyReportDefinition(
+                slug: 'general_ledger.journal_details.laporan-laba-rugi-2',
+                service: LaporanLabaRugiGsuV2ReportService::class,
+                view: 'ascends.shared.general_ledger.journal_details.laporan_laba_rugi_gsu.pdf-2',
+                pdf: ['format' => 'A4', 'orientation' => 'portrait'],
+                filename: fn (array $data, string $company): string => 'Journal Details - Laporan Laba Rugi 2 ('.$company.').pdf',
+            ),
             'general_ledger.journal_details.pendapatan-dan-biaya-lain' => new CompanyReportDefinition(
                 slug: 'general_ledger.journal_details.pendapatan-dan-biaya-lain',
                 service: PendapatanDanBiayaLainReportService::class,
@@ -1448,19 +1456,19 @@ final class CompanyReportRegistry
                     'ru' => ['service' => AktifitasStockRuReportService::class, 'view' => 'ascends.shared.inventory_analysis.stock_activities_summary.aktifitas_stock_ru.pdf'],
                 ],
             ),
-            'inventory_analysis.stock-activities-summary.aktifitas-stock-uc' => new CompanyReportDefinition(
-                slug: 'inventory_analysis.stock-activities-summary.aktifitas-stock-uc',
-                service: AktifitasStockUcReportService::class,
-                view: 'ascends.shared.inventory_analysis.stock_activities_summary.aktifitas_stock_uc.pdf',
-                pdf: ['format' => 'A4', 'orientation' => 'landscape'],
-                filename: fn (array $data, string $company): string => 'Stock Activities Summary - Laporan Aktifitas Stock ('.$company.').pdf',
-            ),
             'inventory_analysis.stock-activities-summary.aktifitas-stock-gsu-per-gudang' => new CompanyReportDefinition(
                 slug: 'inventory_analysis.stock-activities-summary.aktifitas-stock-gsu-per-gudang',
                 service: AktifitasStockGsuPerGudangReportService::class,
                 view: 'ascends.shared.inventory_analysis.stock_activities_summary.aktifitas_stock_gsu_per_gudang.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'landscape'],
                 filename: fn (array $data, string $company): string => 'Stock Activities Summary - Ringkasan Valuasi Persediaan Per Gudang ('.$company.').pdf',
+            ),
+            'inventory_analysis.stock-activities-summary.aktifitas-stock-uc' => new CompanyReportDefinition(
+                slug: 'inventory_analysis.stock-activities-summary.aktifitas-stock-uc',
+                service: AktifitasStockUcReportService::class,
+                view: 'ascends.shared.inventory_analysis.stock_activities_summary.aktifitas_stock_uc.pdf',
+                pdf: ['format' => 'A4', 'orientation' => 'landscape'],
+                filename: fn (array $data, string $company): string => 'Stock Activities Summary - Laporan Aktifitas Stock ('.$company.').pdf',
             ),
             'inventory_analysis.stock-activities-summary.khusus-plastik-kabinet' => new CompanyReportDefinition(
                 slug: 'inventory_analysis.stock-activities-summary.khusus-plastik-kabinet',
