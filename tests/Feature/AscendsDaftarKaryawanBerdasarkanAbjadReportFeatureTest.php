@@ -201,9 +201,10 @@ class AscendsDaftarKaryawanBerdasarkanAbjadReportFeatureTest extends TestCase
 
         $this->app->instance(DaftarKaryawanBerdasarkanAbjadReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/daftar-karyawan-berdasarkan-abjad/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/daftar-karyawan-berdasarkan-abjad/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_daftar_karyawan_berdasarkan_abjad_parser_groups_rows_and_filters_staff(): void

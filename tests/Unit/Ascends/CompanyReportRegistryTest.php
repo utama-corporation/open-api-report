@@ -65,7 +65,7 @@ class CompanyReportRegistryTest extends TestCase
         $this->assertSame(162, count($paths));
         $this->assertSame($paths, array_keys(CompanyReportRegistry::all()));
         $this->assertNotNull(CompanyReportRegistry::get('general_ledger.trial_balance_monthly.arus-kas'));
-        $this->assertSame(['ru'], CompanyReportRegistry::allowedCompanies('finance.receivable-summary.umur-piutang'));
+        $this->assertSame(['gsu', 'ru'], CompanyReportRegistry::allowedCompanies('finance.receivable-summary.umur-piutang'));
         $this->assertNull(CompanyReportRegistry::get('finance.receivable-summary.umur-piutang-ru'));
     }
 

@@ -131,9 +131,10 @@ class AscendsKaryawanPerUmurReportFeatureTest extends TestCase
 
         $this->app->instance(KaryawanPerUmurReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/karyawan-per-umur/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/karyawan-per-umur/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_karyawan_per_umur_parser_groups_non_special_active_rows_and_builds_summaries(): void

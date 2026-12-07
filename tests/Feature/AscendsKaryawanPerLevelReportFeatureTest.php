@@ -132,9 +132,10 @@ class AscendsKaryawanPerLevelReportFeatureTest extends TestCase
 
         $this->app->instance(KaryawanPerLevelReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/karyawan-per-level/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/karyawan-per-level/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_karyawan_per_level_parser_groups_non_special_active_rows_and_builds_summaries(): void

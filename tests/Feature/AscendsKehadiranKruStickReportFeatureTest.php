@@ -105,11 +105,12 @@ class AscendsKehadiranKruStickReportFeatureTest extends TestCase
 
         $this->app->instance(KehadiranKruStickReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/kehadiran-kru-stick/pdf', [
+        $response = $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/kehadiran-kru-stick/pdf', [
             'company' => 'RU',
-        ])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Data XML wajib dikirim dari Ascend saat request print PDF.');
+        ]);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_parser_builds_kru_stick_pivot_rows(): void

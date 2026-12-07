@@ -66,7 +66,7 @@ XML;
         $response->assertHeaderContains('Content-Disposition', 'filename="Laporan Kas Harian GSU.pdf"');
     }
 
-    public function test_bank_account_daily_cash_pdf_requires_db_company_name(): void
+    public function test_bank_account_daily_cash_pdf_returns_explanatory_pdf_without_db_company_name(): void
     {
         $user = User::factory()->make([
             'id' => 1,
@@ -84,7 +84,8 @@ XML;
             'Sys_Username' => 'Ridho',
         ]);
 
-        $response->assertStatus(422);
-        $response->assertJson(['message' => 'Field DB_CompanyName wajib dikirim.']);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 }

@@ -50,10 +50,12 @@ XML;
         $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
-    public function test_rejects_request_without_xml(): void
+    public function test_returns_explanatory_pdf_without_xml(): void
     {
-        $this->postJson(self::URL, ['PerDate' => '2026-11-26'])
-            ->assertStatus(422)
-            ->assertJson(['message' => 'File XML (xml_file) wajib dikirim.']);
+        $response = $this->postJson(self::URL, ['PerDate' => '2026-11-26']);
+
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 }

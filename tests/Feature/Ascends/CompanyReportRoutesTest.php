@@ -20,7 +20,7 @@ class CompanyReportRoutesTest extends TestCase
 
         // Company-suffixed shared report is published to its own company only.
         $this->assertTrue(Route::has('api.internal.ascends.ru.finance.receivable-summary.umur-piutang.pdf'));
-        $this->assertFalse(Route::has('api.internal.ascends.gsu.finance.receivable-summary.umur-piutang.pdf'));
+        $this->assertTrue(Route::has('api.internal.ascends.gsu.finance.receivable-summary.umur-piutang.pdf'));
         $this->assertFalse(Route::has('api.internal.ascends.uc.finance.receivable-summary.umur-piutang.pdf'));
 
         foreach (array_keys(CompanyReportRegistry::all()) as $slug) {
@@ -89,16 +89,19 @@ class CompanyReportRoutesTest extends TestCase
         );
         $this->assertSame('api/internal/ascends/{company}/hrm/{report}/pdf', $matched->uri());
 
-        $this->post('/api/internal/ascends/uc/hrm/kehadiran-kk-kt-st/pdf')
-            ->assertStatus(422)
-            ->assertJson(['message' => 'File XML (xml_file) wajib dikirim.']);
+        $response = $this->post('/api/internal/ascends/uc/hrm/kehadiran-kk-kt-st/pdf');
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
 
         $this->post('/api/internal/ascends/gsu/hrm/bukan-laporan/pdf')->assertNotFound();
     }
 
     public function test_generated_static_route_reaches_controller(): void
     {
-        $this->post('/api/internal/ascends/uc/associate/customer-baru/pdf')->assertStatus(422);
+        $response = $this->post('/api/internal/ascends/uc/associate/customer-baru/pdf');
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
     public function test_rejects_unknown_company_prefix(): void

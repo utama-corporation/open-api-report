@@ -95,7 +95,7 @@ XML;
         $response->assertHeader('Content-Type', 'application/pdf');
     }
 
-    public function test_pembelian_kayu_per_periode_pdf_requires_db_company_name(): void
+    public function test_pembelian_kayu_per_periode_pdf_returns_explanatory_pdf_without_db_company_name(): void
     {
         $user = User::factory()->make([
             'id' => 1,
@@ -115,7 +115,8 @@ XML;
             'EndDate' => '2026-07-31',
         ]);
 
-        $response->assertStatus(422);
-        $response->assertJson(['message' => 'Field DB_CompanyName wajib dikirim.']);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 }

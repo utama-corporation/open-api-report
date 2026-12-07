@@ -145,11 +145,12 @@ class AscendsPersentaseKehadiranMingguanPerDepartemenReportFeatureTest extends T
 
         $this->app->instance(PersentaseKehadiranMingguanPerDepartemenReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/persentase-kehadiran-mingguan-per-departemen/pdf', [
+        $response = $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/persentase-kehadiran-mingguan-per-departemen/pdf', [
             'company' => 'RU',
-        ])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Data XML wajib dikirim dari Ascend saat request print PDF.');
+        ]);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_parser_groups_department_and_calculates_summary(): void

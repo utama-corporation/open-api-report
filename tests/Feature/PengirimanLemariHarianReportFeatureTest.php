@@ -160,7 +160,7 @@ XML;
         $this->assertContains('4TX4P', $grps);
     }
 
-    public function test_empty_data_throws_exception(): void
+    public function test_empty_data_returns_explanatory_pdf(): void
     {
         $emptyXml = '<?xml version="1.0"?><NewDataSet></NewDataSet>';
         $xmlFile = UploadedFile::fake()->createWithContent('empty.xml', $emptyXml);
@@ -170,7 +170,8 @@ XML;
             'DB_CompanyName' => 'GSU',
         ]);
 
-        $response->assertStatus(422);
-        $response->assertJsonFragment(['message' => 'Data tidak ditemukan pada XML.']);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 }

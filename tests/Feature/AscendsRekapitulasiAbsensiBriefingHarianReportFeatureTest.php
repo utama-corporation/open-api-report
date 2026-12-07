@@ -104,11 +104,12 @@ class AscendsRekapitulasiAbsensiBriefingHarianReportFeatureTest extends TestCase
 
         $this->app->instance(RekapitulasiAbsensiBriefingHarianReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/rekapitulasi-absensi-briefing-harian-ru/pdf', [
+        $response = $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/rekapitulasi-absensi-briefing-harian-ru/pdf', [
             'company' => 'RU',
-        ])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Data XML wajib dikirim dari Ascend saat request print PDF.');
+        ]);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_parser_builds_rekap_by_date_and_division(): void

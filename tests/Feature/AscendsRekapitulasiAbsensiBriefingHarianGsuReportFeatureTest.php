@@ -104,11 +104,12 @@ class AscendsRekapitulasiAbsensiBriefingHarianGsuReportFeatureTest extends TestC
 
         $this->app->instance(RekapitulasiAbsensiBriefingHarianGsuReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/rekapitulasi-absensi-briefing-harian-gsu/pdf', [
+        $response = $this->postJson('/api/internal/ascends/shared/hrm/attendance-full/rekapitulasi-absensi-briefing-harian-gsu/pdf', [
             'DB_CompanyName' => 'GSU',
-        ])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Data XML wajib dikirim dari Ascend saat request print PDF.');
+        ]);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_parser_builds_gsu_rekap_with_initial_division_and_missing_start_date(): void

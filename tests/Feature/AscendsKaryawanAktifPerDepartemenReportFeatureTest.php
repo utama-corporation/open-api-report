@@ -199,9 +199,10 @@ class AscendsKaryawanAktifPerDepartemenReportFeatureTest extends TestCase
 
         $this->app->instance(KaryawanAktifPerDepartemenReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/karyawan-aktif-per-departemen/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/karyawan-aktif-per-departemen/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_karyawan_aktif_per_departemen_parser_groups_non_special_active_rows_and_builds_summaries(): void

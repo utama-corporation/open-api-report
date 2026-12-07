@@ -200,9 +200,10 @@ class AscendsDaftarKaryawanReportFeatureTest extends TestCase
 
         $this->app->instance(DaftarKaryawanReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/daftar-karyawan/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/daftar-karyawan/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_daftar_karyawan_parser_groups_active_rows_by_department_and_builds_summaries(): void

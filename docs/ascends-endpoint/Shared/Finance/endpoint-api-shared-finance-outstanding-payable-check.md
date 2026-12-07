@@ -13,6 +13,10 @@ Template shared Outstanding Payable Check dipakai supaya struktur Blade laporan 
 
 - Outstanding Payable Check - Laporan Hutang Giro (RU): `POST http://192.168.10.100:5006/api/internal/ascends/shared/finance/outstanding-payable-check/hutang-giro-ru/pdf`
 
+Varian GSU memakai endpoint company prefix `POST /api/internal/ascends/gsu/finance/outstanding-payable-check/hutang-giro/pdf` dengan view `hutang_giro_gsu` (kolom kedua `Nama Customer`).
+
+Varian UC memakai endpoint company prefix `POST /api/internal/ascends/uc/finance/outstanding-payable-check/hutang-giro/pdf` dengan view `hutang_giro_uc` (kolom `Mata Uang`, `Nama Akun Bank`, `Type`, `No. Cek`, `Tgl Cek`, `Tgl Transaksi`, `Supplier`, `Keterangan`, `Net Total`; landscape).
+
 ## Input
 
 Parameter field utama untuk semua endpoint Ascends Shared Finance Outstanding Payable Check:
@@ -35,6 +39,7 @@ Input tambahan khusus `hutang-giro-ru`:
 
 - `PerDate`: tanggal filter untuk menentukan data per tanggal tertentu, contoh `2026-06-30`. Bila kosong, subtitle memakai tanggal hari ini (`Per Tanggal : dd-Mmm-yy`).
 - Alias yang diterima: `per_date`, `PerDate`, `Per Date`, `tanggal`, `Tanggal`, `date`, `Date`.
+- Varian GSU juga menerima `Date.StartDate` + `Date.EndDate` (atau `start_date` + `end_date`) untuk subtitle rentang `Dari ... s/d ...`.
 
 Contoh `multipart/form-data`:
 
@@ -63,3 +68,5 @@ Filename PDF: `Outstanding Payable Check - Laporan Hutang Giro ({company}).pdf`
 Template Blade shared Outstanding Payable Check berada di `resources/views/ascends/shared/finance/outstanding_payable_check`.
 
 - `hutang_giro_ru`
+- `hutang_giro_gsu` (kolom kedua `Nama Customer`)
+- `hutang_giro_uc` (kolom sesuai referensi UC, landscape)

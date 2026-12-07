@@ -54,6 +54,7 @@ use App\Services\Ascends\Shared\Finance\ReceivableDetails\PiutangDiatas45HariRep
 use App\Services\Ascends\Shared\Finance\ReceivableDetails\PiutangDiatas60HariReportService;
 use App\Services\Ascends\Shared\Finance\ReceivableDetails\PiutangSemuaReportService;
 use App\Services\Ascends\Shared\Finance\ReceivableDetails\PiutangTakTertagih90HariReportService;
+use App\Services\Ascends\Shared\Finance\ReceivableSummary\UmurPiutangGsuReportService;
 use App\Services\Ascends\Shared\Finance\ReceivableSummary\UmurPiutangRuReportService;
 use App\Services\Ascends\Shared\FixedAsset\AssetSummary\PenyusutanAktivaReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\BebanPenjualanReportService;
@@ -231,9 +232,9 @@ final class CompanyReportRegistry
      */
     private const PUBLISHED = [
         'custom-report.cek-produksi' => ['gsu'],
-        'finance.outstanding-payable-check.hutang-giro' => ['ru'],
-        'finance.payable-summary.saldo-hutang' => ['ru'],
-        'finance.receivable-summary.umur-piutang' => ['ru'],
+        'finance.outstanding-payable-check.hutang-giro' => ['gsu', 'ru', 'uc'],
+        'finance.payable-summary.saldo-hutang' => ['gsu', 'ru'],
+        'finance.receivable-summary.umur-piutang' => ['gsu', 'ru'],
         'general-ledger.journal-details.laba-rugi' => ['uc'],
         'general_ledger.journal_details.laba-kotor' => ['gsu', 'ru'],
         'general_ledger.journal_details.perhitungan-bunga' => ['gsu', 'ru'],
@@ -535,6 +536,13 @@ final class CompanyReportRegistry
                 view: 'ascends.shared.finance.outstanding_payable_check.hutang_giro_ru.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'portrait'],
                 filename: fn (array $data, string $company): string => 'Outstanding Payable Check - Laporan Hutang Giro ('.$company.').pdf',
+                overrides: [
+                    'gsu' => ['view' => 'ascends.shared.finance.outstanding_payable_check.hutang_giro_gsu.pdf'],
+                    'uc' => [
+                        'view' => 'ascends.shared.finance.outstanding_payable_check.hutang_giro_uc.pdf',
+                        'pdf' => ['orientation' => 'landscape'],
+                    ],
+                ],
             ),
             'finance.outstanding_advance_payable.opname-kas' => new CompanyReportDefinition(
                 slug: 'finance.outstanding_advance_payable.opname-kas',
@@ -556,6 +564,9 @@ final class CompanyReportRegistry
                 view: 'ascends.shared.finance.payable_summary.saldo_hutang_ru.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'portrait'],
                 filename: fn (array $data, string $company): string => 'Payable Summary - Laporan Saldo Hutang ('.$company.').pdf',
+                overrides: [
+                    'gsu' => ['view' => 'ascends.shared.finance.payable_summary.saldo_hutang_gsu.pdf'],
+                ],
             ),
             'finance.receipt_voucher_details.giro-cash-transfer' => new CompanyReportDefinition(
                 slug: 'finance.receipt_voucher_details.giro-cash-transfer',
@@ -591,6 +602,14 @@ final class CompanyReportRegistry
                 view: 'ascends.shared.finance.receivable_summary.umur_piutang_ru.pdf',
                 pdf: ['format' => 'A4', 'orientation' => 'landscape'],
                 filename: fn (array $data, string $company): string => 'Receivable Summary - Laporan Umur Piutang Dagang ('.$company.').pdf',
+                overrides: [
+                    'gsu' => [
+                        'service' => UmurPiutangGsuReportService::class,
+                        'view' => 'ascends.shared.finance.receivable_summary.umur_piutang_gsu.pdf',
+                        'pdf' => ['orientation' => 'portrait'],
+                        'filename' => fn (array $data, string $company): string => 'Receivable Summary - Laporan Umur Piutang ('.$company.').pdf',
+                    ],
+                ],
             ),
             'finance.receivable_details.piutang-cash-14-hari' => new CompanyReportDefinition(
                 slug: 'finance.receivable_details.piutang-cash-14-hari',

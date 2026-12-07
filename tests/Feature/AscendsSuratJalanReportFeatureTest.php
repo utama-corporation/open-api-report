@@ -268,9 +268,10 @@ class AscendsSuratJalanReportFeatureTest extends TestCase
 
         $this->app->instance(SuratJalanReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/sales/surat-jalan/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Data XML wajib dikirim dari Ascend saat request print PDF.');
+        $response = $this->postJson('/api/internal/ascends/ru/sales/surat-jalan/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_surat_jalan_parser_groups_invoice_rows_into_items(): void

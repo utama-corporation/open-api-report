@@ -13,6 +13,8 @@ Template shared Receivable Summary dipakai supaya struktur Blade laporan bisa di
 
 - Receivable Summary - Laporan Umur Piutang Dagang (RU): `POST http://192.168.10.100:5006/api/internal/ascends/shared/finance/receivable-summary/umur-piutang-ru/pdf`
 
+Varian GSU memakai endpoint company prefix `POST /api/internal/ascends/gsu/finance/receivable-summary/umur-piutang/pdf` dengan view `umur_piutang_gsu` (bucket `000-030` sampai `Lebih Dari 120 Hari` + `Ending Balance`, portrait).
+
 ## Input
 
 Parameter field utama untuk semua endpoint Ascends Shared Finance Receivable Summary:
@@ -64,3 +66,4 @@ Filename PDF: `Receivable Summary - Laporan Umur Piutang Dagang ({company}).pdf`
 Template Blade shared Receivable Summary berada di `resources/views/ascends/shared/finance/receivable_summary`.
 
 - `umur_piutang_ru`
+- `umur_piutang_gsu` (bucket 30 hari + Ending Balance, portrait)

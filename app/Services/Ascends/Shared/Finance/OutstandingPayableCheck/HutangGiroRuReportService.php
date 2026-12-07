@@ -73,6 +73,10 @@ class HutangGiroRuReportService
                 'due_date' => $checkDueDate,
                 'check_number' => trim((string) ($node->Check_x0020_Number ?? '')),
                 'net_total' => (float) ($node->Net_x0020_Total ?? 0),
+                'currency' => trim((string) ($node->Currency ?? '')),
+                'bank_name' => trim((string) ($node->Source_x0020_Bank_x0020_Name ?? '')),
+                'type' => trim((string) ($node->Type ?? '')),
+                'remarks' => trim((string) ($node->Remarks ?? '')),
             ];
         }
 
@@ -110,6 +114,19 @@ class HutangGiroRuReportService
 
     private function formatPeriodLabel(array $filters): string
     {
+        $start = self::parseDate((string) ($filters['start_date'] ?? ''));
+        $end = self::parseDate((string) ($filters['end_date'] ?? ''));
+
+        if ($start !== null || $end !== null) {
+            $start ??= $end?->copy();
+            $end ??= $start?->copy();
+
+            if ($start !== null && $end !== null) {
+                return 'Dari '.$start->locale('id')->isoFormat('DD-MMM-YY')
+                    .' s/d '.$end->locale('id')->isoFormat('DD-MMM-YY');
+            }
+        }
+
         $date = self::parseDate((string) ($filters['per_date'] ?? '')) ?? Carbon::now();
 
         return 'Per Tanggal : '.$date->locale('id')->isoFormat('DD-MMM-YY');

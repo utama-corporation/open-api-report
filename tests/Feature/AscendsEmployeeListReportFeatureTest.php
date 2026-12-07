@@ -332,9 +332,10 @@ XML;
 
         $this->app->instance(EmployeeListReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/list-karyawan/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/list-karyawan/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_employee_list_xml_parser_accepts_lowercase_ascend_record_tag(): void

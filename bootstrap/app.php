@@ -5,6 +5,7 @@ use App\Http\Middleware\ForceattachmentPdfPreview;
 use App\Http\Middleware\LogAscendsRequest;
 use App\Http\Middleware\LogUserActivity;
 use App\Http\Middleware\NormalizePdfDownloadFilename;
+use App\Http\Middleware\RenderAscendsErrorPdf;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             LogUserActivity::class,
             ForceattachmentPdfPreview::class,
             NormalizePdfDownloadFilename::class,
+            RenderAscendsErrorPdf::class,
         ]);
 
         $middleware->alias([

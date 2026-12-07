@@ -1,8 +1,5 @@
 # Dokumentasi Hit Endpoint API Ascend GSU Finance Receivable Summary
 
-> Laporan pada dokumen ini tidak dipublikasikan untuk GSU.
-
-
 Dokumen ini berisi endpoint internal untuk test/render laporan Receivable Summary Ascend yang memakai Blade shared.
 
 - Base host: `http://192.168.10.100:5006`
@@ -19,7 +16,9 @@ Template shared Receivable Summary dipakai supaya struktur Blade laporan bisa di
 
 ## Endpoint GSU Receivable Summary
 
-- Receivable Summary - Laporan Umur Piutang Dagang (RU): `POST http://192.168.10.100:5006/api/internal/ascends/gsu/finance/receivable-summary/umur-piutang/pdf` (tidak dipublikasikan untuk GSU)
+- Receivable Summary - Laporan Umur Piutang (GSU): `POST http://192.168.10.100:5006/api/internal/ascends/gsu/finance/receivable-summary/umur-piutang/pdf`
+
+Laporan GSU memakai kolom `Nama Pelanggan`, `000-030 Hari`, `031-060 Hari`, `061-090 Hari`, `091-120 Hari`, `Lebih Dari 120 Hari`, `Ending Balance` (PDF portrait). Laporan RU tetap memakai bucket mingguan `0 - 4 Hari` sampai `> 28 Hari`.
 
 ## Input
 
@@ -37,7 +36,7 @@ Fallback kompatibilitas lama:
 
 - `Sys_UserName`: alias lama untuk nama user print jika `Sys_Username` belum dikirim.
 
-Input tambahan khusus `umur-piutang-ru`:
+Input tambahan khusus `umur-piutang` (RU/GSU):
 
 - `ReceivableSummaryDate.StartDate` + `ReceivableSummaryDate.EndDate`: periode filter data, contoh `2026-06-01` sampai `2026-06-30`.
 - Alias tanggal yang diterima: `start_date` + `end_date`, `StartDate` + `EndDate`, `ReceivableSummaryDate.StartDate` + `ReceivableSummaryDate.EndDate`.
@@ -56,9 +55,9 @@ xml_file=AnlReports.Finance.ReceivableSummary.xml
 - `200 application/pdf`
 - `Content-Disposition: attachment`
 
-Title yang tampil di halaman PDF: `Laporan Umur Piutang Dagang (GSU)`
+Title yang tampil di halaman PDF: `Laporan Umur Piutang` (header company `GSU`)
 
-Filename PDF: `Receivable Summary - Laporan Umur Piutang Dagang (GSU).pdf`
+Filename PDF: `Receivable Summary - Laporan Umur Piutang (GSU).pdf`
 
 ## Response Gagal
 
@@ -69,3 +68,4 @@ Filename PDF: `Receivable Summary - Laporan Umur Piutang Dagang (GSU).pdf`
 Template Blade shared Receivable Summary berada di `resources/views/ascends/shared/finance/receivable_summary`.
 
 - `umur_piutang_ru`
+- `umur_piutang_gsu` (bucket 30 hari + Ending Balance, portrait)

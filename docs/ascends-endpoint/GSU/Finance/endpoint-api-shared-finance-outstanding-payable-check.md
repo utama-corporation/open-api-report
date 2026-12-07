@@ -1,8 +1,5 @@
 # Dokumentasi Hit Endpoint API Ascend GSU Finance Outstanding Payable Check
 
-> Laporan pada dokumen ini tidak dipublikasikan untuk GSU.
-
-
 Dokumen ini berisi endpoint internal untuk test/render laporan Outstanding Payable Check Ascend yang memakai Blade shared.
 
 - Base host: `http://192.168.10.100:5006`
@@ -19,7 +16,9 @@ Template shared Outstanding Payable Check dipakai supaya struktur Blade laporan 
 
 ## Endpoint GSU Outstanding Payable Check
 
-- Outstanding Payable Check - Laporan Hutang Giro (RU): `POST http://192.168.10.100:5006/api/internal/ascends/gsu/finance/outstanding-payable-check/hutang-giro/pdf` (tidak dipublikasikan untuk GSU)
+- Outstanding Payable Check - Laporan Hutang Giro (GSU): `POST http://192.168.10.100:5006/api/internal/ascends/gsu/finance/outstanding-payable-check/hutang-giro/pdf`
+
+Laporan GSU memakai kolom kedua `Nama Customer`. Laporan RU memakai kolom kedua `Nama Supplier` dengan struktur XML yang sama.
 
 ## Input
 
@@ -37,10 +36,11 @@ Fallback kompatibilitas lama:
 
 - `Sys_UserName`: alias lama untuk nama user print jika `Sys_Username` belum dikirim.
 
-Input tambahan khusus `hutang-giro-ru`:
+Input tambahan khusus `hutang-giro` (RU/GSU):
 
 - `PerDate`: tanggal filter untuk menentukan data per tanggal tertentu, contoh `2026-06-30`.
 - Alias yang diterima: `per_date`, `PerDate`, `Per Date`, `tanggal`, `Tanggal`, `date`, `Date`.
+- Opsional: `Date.StartDate` + `Date.EndDate` (atau `start_date` + `end_date`). Bila dikirim, subtitle memakai rentang `Dari ... s/d ...`.
 
 Contoh `multipart/form-data`:
 
@@ -55,7 +55,7 @@ xml_file=AnlReports.Finance.OutstandingPayableCheck.xml
 - `200 application/pdf`
 - `Content-Disposition: attachment`
 
-Title yang tampil di halaman PDF: `Laporan Hutang Giro (GSU)`
+Title yang tampil di halaman PDF: `Laporan Hutang Giro` (header company `GSU`)
 
 Filename PDF: `Outstanding Payable Check - Laporan Hutang Giro (GSU).pdf`
 
@@ -68,3 +68,4 @@ Filename PDF: `Outstanding Payable Check - Laporan Hutang Giro (GSU).pdf`
 Template Blade shared Outstanding Payable Check berada di `resources/views/ascends/shared/finance/outstanding_payable_check`.
 
 - `hutang_giro_ru`
+- `hutang_giro_gsu` (kolom kedua `Nama Customer`)

@@ -135,9 +135,10 @@ class AscendsKaryawanPerMasaKerjaReportFeatureTest extends TestCase
 
         $this->app->instance(KaryawanPerMasaKerjaReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/karyawan-per-masa-kerja/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/karyawan-per-masa-kerja/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_karyawan_per_masa_kerja_parser_groups_rows_and_builds_summaries(): void

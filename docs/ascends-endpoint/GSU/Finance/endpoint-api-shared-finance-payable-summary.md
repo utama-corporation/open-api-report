@@ -1,8 +1,5 @@
 # Dokumentasi Hit Endpoint API Ascend GSU Finance Payable Summary
 
-> Laporan pada dokumen ini tidak dipublikasikan untuk GSU.
-
-
 Dokumen ini berisi endpoint internal untuk test/render laporan Payable Summary Ascend yang memakai Blade shared.
 
 - Base host: `http://192.168.10.100:5006`
@@ -19,7 +16,9 @@ Template shared Payable Summary dipakai supaya struktur Blade laporan bisa digun
 
 ## Endpoint GSU Payable Summary
 
-- Payable Summary - Laporan Saldo Hutang (RU): `POST http://192.168.10.100:5006/api/internal/ascends/gsu/finance/payable-summary/saldo-hutang/pdf` (tidak dipublikasikan untuk GSU)
+- Payable Summary - Laporan Saldo Hutang (GSU): `POST http://192.168.10.100:5006/api/internal/ascends/gsu/finance/payable-summary/saldo-hutang/pdf`
+
+Laporan GSU memakai kolom kedua `Customer`. Laporan RU memakai kolom kedua `Supplier` dengan struktur XML yang sama.
 
 ## Input
 
@@ -37,7 +36,7 @@ Fallback kompatibilitas lama:
 
 - `Sys_UserName`: alias lama untuk nama user print jika `Sys_Username` belum dikirim.
 
-Input tambahan khusus `saldo-hutang-ru`:
+Input tambahan khusus `saldo-hutang` (RU/GSU):
 
 - `PayableSummaryDate.StartDate` + `PayableSummaryDate.EndDate`: periode filter data, contoh `2026-06-01` sampai `2026-06-30`.
 - Alias tanggal yang diterima: `start_date` + `end_date`, `StartDate` + `EndDate`, `PayableSummaryDate.StartDate` + `PayableSummaryDate.EndDate`.
@@ -56,7 +55,7 @@ xml_file=AnlReports.Finance.PayableSummary.xml
 - `200 application/pdf`
 - `Content-Disposition: attachment`
 
-Title yang tampil di halaman PDF: `Laporan Saldo Hutang (GSU)`
+Title yang tampil di halaman PDF: `Laporan Saldo Hutang` (header company `GSU`)
 
 Filename PDF: `Payable Summary - Laporan Saldo Hutang (GSU).pdf`
 
@@ -69,3 +68,4 @@ Filename PDF: `Payable Summary - Laporan Saldo Hutang (GSU).pdf`
 Template Blade shared Payable Summary berada di `resources/views/ascends/shared/finance/payable_summary`.
 
 - `saldo_hutang_ru`
+- `saldo_hutang_gsu` (kolom kedua `Customer`)

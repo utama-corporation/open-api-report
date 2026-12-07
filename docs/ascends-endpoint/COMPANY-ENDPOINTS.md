@@ -1,6 +1,6 @@
 # Daftar Endpoint Laporan Ascends per Company
 
-Total: **477 endpoint** (GSU 161, RU 165, UC 151).
+Total: **481 endpoint** (GSU 164, RU 165, UC 152).
 
 Semua endpoint adalah `POST`.
 
@@ -63,8 +63,10 @@ Semua endpoint adalah `POST`.
 - `/api/internal/ascends/gsu/custom-report/penjualan-vs-biaya-perjalanan-dinas/pdf`
 - `/api/internal/ascends/gsu/custom-report/sales-summary-per-customer-per-period/pdf`
 
-### finance (10)
+### finance (12)
 
+- `/api/internal/ascends/gsu/finance/outstanding-payable-check/hutang-giro/pdf`
+- `/api/internal/ascends/gsu/finance/payable-summary/saldo-hutang/pdf`
 - `/api/internal/ascends/gsu/finance/receipt_voucher_details/giro-cash-transfer/pdf`
 - `/api/internal/ascends/gsu/finance/receipt_voucher_details/pelunasan/pdf`
 - `/api/internal/ascends/gsu/finance/receipt_voucher_details/penerimaan-piutang/pdf`
@@ -446,8 +448,9 @@ Semua endpoint adalah `POST`.
 - `/api/internal/ascends/uc/custom-report/penjualan-vs-biaya-perjalanan-dinas/pdf`
 - `/api/internal/ascends/uc/custom-report/sales-summary-per-customer-per-period/pdf`
 
-### finance (10)
+### finance (11)
 
+- `/api/internal/ascends/uc/finance/outstanding-payable-check/hutang-giro/pdf`
 - `/api/internal/ascends/uc/finance/receipt_voucher_details/giro-cash-transfer/pdf`
 - `/api/internal/ascends/uc/finance/receipt_voucher_details/pelunasan/pdf`
 - `/api/internal/ascends/uc/finance/receipt_voucher_details/penerimaan-piutang/pdf`

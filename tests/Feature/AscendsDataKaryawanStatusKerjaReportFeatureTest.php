@@ -201,9 +201,10 @@ class AscendsDataKaryawanStatusKerjaReportFeatureTest extends TestCase
 
         $this->app->instance(DataKaryawanStatusKerjaReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/hrm/data-karyawan-status-kerja/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'File XML (xml_file) wajib dikirim.');
+        $response = $this->postJson('/api/internal/ascends/ru/hrm/data-karyawan-status-kerja/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_data_karyawan_status_kerja_parser_shapes_rows_and_filters_invalid_hk(): void

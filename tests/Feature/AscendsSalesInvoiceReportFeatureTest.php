@@ -268,9 +268,10 @@ class AscendsSalesInvoiceReportFeatureTest extends TestCase
 
         $this->app->instance(SalesInvoiceReportService::class, $service);
 
-        $this->postJson('/api/internal/ascends/ru/sales/sales-invoice/pdf', [])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Data XML wajib dikirim dari Ascend saat request print PDF.');
+        $response = $this->postJson('/api/internal/ascends/ru/sales/sales-invoice/pdf', []);
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Informasi Laporan.pdf');
     }
 
     public function test_sales_invoice_parser_groups_invoice_rows_into_items(): void

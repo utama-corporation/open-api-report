@@ -25,6 +25,7 @@ class SaldoHutangRuReportService
         'Hutang Beban THR',
         'FEE Kayu',
         'UTAMA CORP-FEE PEMBELIAN',
+        'UTAMA CORP ( FEE PEMBELIAN )',
         'UTAMA CORP-MOULD FEE',
     ];
 

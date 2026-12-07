@@ -13,6 +13,8 @@ Template shared Payable Summary dipakai supaya struktur Blade laporan bisa digun
 
 - Payable Summary - Laporan Saldo Hutang (RU): `POST http://192.168.10.100:5006/api/internal/ascends/shared/finance/payable-summary/saldo-hutang-ru/pdf`
 
+Varian GSU memakai endpoint company prefix `POST /api/internal/ascends/gsu/finance/payable-summary/saldo-hutang/pdf` dengan view `saldo_hutang_gsu` (kolom kedua `Customer`).
+
 ## Input
 
 Parameter field utama untuk semua endpoint Ascends Shared Finance Payable Summary:
@@ -64,3 +66,4 @@ Filename PDF: `Payable Summary - Laporan Saldo Hutang ({company}).pdf`
 Template Blade shared Payable Summary berada di `resources/views/ascends/shared/finance/payable_summary`.
 
 - `saldo_hutang_ru`
+- `saldo_hutang_gsu` (kolom kedua `Customer`)
