@@ -7324,30 +7324,53 @@ class AscendXmlTestController extends Controller
             ?? ''
         ));
 
-        if ($start !== '' || $end !== '') {
-            return [$start, $end];
+        $endDate = $this->parseAscendsDate($end) ?? $this->parseAscendsDate($start);
+
+        if ($endDate === null) {
+            $endDate = $this->latestDateFromRequestXml($request);
         }
 
-        $latest = null;
-
-        $file = $request->file('xml_file');
-        if ($file !== null && $file->isValid()) {
-            $latest = $this->extractLatestDateFromXmlFile((string) $file->getRealPath());
+        if ($endDate === null) {
+            return ['', ''];
         }
 
-        if ($latest === null && is_string($request->input('xml'))) {
-            $latest = $this->extractLatestDateFromXml((string) $request->input('xml'));
+        // Laporan bulanan: subtitle & periode memakai bulan dari tanggal akhir.
+        return [
+            $endDate->copy()->startOfMonth()->format('d/m/Y'),
+            $endDate->copy()->endOfMonth()->format('d/m/Y'),
+        ];
+    }
+
+    private function latestDateFromRequestXml(GenerateAscendsEmployeeListReportRequest $request): ?Carbon
+    {
+        foreach ($request->allFiles() as $file) {
+            if (is_array($file)) {
+                $file = reset($file);
+            }
+
+            if ($file instanceof \Illuminate\Http\UploadedFile && $file->isValid()) {
+                $latest = $this->extractLatestDateFromXmlFile((string) $file->getRealPath());
+                if ($latest !== null) {
+                    return $latest;
+                }
+            }
         }
 
-        if ($latest !== null) {
-            // Laporan bulanan: pakai bulan dari tanggal terbaru, bukan min/max XML.
-            return [
-                $latest->copy()->startOfMonth()->format('d/m/Y'),
-                $latest->copy()->endOfMonth()->format('d/m/Y'),
-            ];
+        foreach ($request->all() as $value) {
+            if (is_string($value) && str_starts_with(ltrim($value), '<')) {
+                $latest = $this->extractLatestDateFromXml($value);
+                if ($latest !== null) {
+                    return $latest;
+                }
+            }
         }
 
-        return ['', ''];
+        $raw = trim((string) $request->getContent());
+        if (str_starts_with($raw, '<')) {
+            return $this->extractLatestDateFromXml($raw);
+        }
+
+        return null;
     }
 
     private function extractLatestDateFromXmlFile(string $path): ?Carbon
@@ -7386,12 +7409,7 @@ class AscendXmlTestController extends Controller
                 continue;
             }
 
-            try {
-                $parsed = $this->parseXmlDate($value);
-            } catch (\Throwable) {
-                continue;
-            }
-
+            $parsed = $this->parseAscendsDate($value);
             if ($parsed === null) {
                 continue;
             }
@@ -7415,8 +7433,20 @@ class AscendXmlTestController extends Controller
         return $dates[count($dates) - 1];
     }
 
-    private function parseXmlDate(string $value): ?Carbon
+    private function parseAscendsDate(string $value): ?Carbon
     {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
         // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
         if (preg_match('#^\d{1,2}/\d{1,2}/\d{4}$#', $value) === 1) {
             try {
