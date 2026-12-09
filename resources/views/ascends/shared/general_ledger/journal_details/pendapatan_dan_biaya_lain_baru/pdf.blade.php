@@ -174,7 +174,7 @@
         {
             $v = (float) $value;
             if ($v == 0) {
-                return '0';
+                return '-';
             }
             if ($v < 0) {
                 return '(' . number_format(abs($v), 0, '.', ',') . ')';

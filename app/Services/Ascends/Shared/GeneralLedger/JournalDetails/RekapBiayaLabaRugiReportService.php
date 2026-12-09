@@ -44,12 +44,21 @@ class RekapBiayaLabaRugiReportService
         $rawStartDate = trim((string) ($filters['Date.StartDate'] ?? $filters['Date_StartDate'] ?? $filters['StartDate'] ?? $filters['start_date'] ?? ''));
         $rawEndDate = trim((string) ($filters['Date.EndDate'] ?? $filters['Date_EndDate'] ?? $filters['EndDate'] ?? $filters['end_date'] ?? ''));
 
-        if ($rawStartDate === '' && $rawEndDate === '') {
-            throw new RuntimeException('Parameter Date.StartDate dan Date.EndDate wajib dikirim.');
+        $startDate = $this->parseDate($rawStartDate);
+        $endDate = $this->parseDate($rawEndDate);
+
+        if ($startDate === null || $endDate === null) {
+            [$xmlStart, $xmlEnd] = $this->voucherDateRange($allRows);
+            $startDate ??= $xmlStart;
+            $endDate ??= $xmlEnd;
         }
 
-        $startDate = Carbon::parse($rawStartDate)->startOfDay();
-        $endDate = Carbon::parse($rawEndDate)->endOfDay();
+        if ($startDate === null || $endDate === null) {
+            throw new RuntimeException('Tanggal laporan tidak ditemukan pada request maupun XML.');
+        }
+
+        $startDate = $startDate->startOfDay();
+        $endDate = $endDate->endOfDay();
 
         $filtered = $this->filterRows($allRows, $startDate, $endDate);
 
@@ -137,14 +146,8 @@ class RekapBiayaLabaRugiReportService
                 continue;
             }
 
-            $voucherDate = trim((string) ($row['Voucher Date'] ?? ''));
-            if ($voucherDate === '') {
-                continue;
-            }
-
-            try {
-                $vd = Carbon::parse($voucherDate);
-            } catch (Throwable) {
+            $vd = $this->parseDate((string) ($row['Voucher Date'] ?? ''));
+            if ($vd === null) {
                 continue;
             }
 
@@ -156,6 +159,64 @@ class RekapBiayaLabaRugiReportService
         }
 
         return $result;
+    }
+
+    /**
+     * Rentang tanggal voucher di XML, dipakai saat request tidak mengirim periode.
+     *
+     * @return array{0: ?Carbon, 1: ?Carbon}
+     */
+    private function voucherDateRange(array $rows): array
+    {
+        $min = null;
+        $max = null;
+
+        foreach ($rows as $row) {
+            $date = $this->parseDate((string) ($row['Voucher Date'] ?? ''));
+            if ($date === null) {
+                continue;
+            }
+
+            if ($min === null || $date->lessThan($min)) {
+                $min = $date;
+            }
+
+            if ($max === null || $date->greaterThan($max)) {
+                $max = $date;
+            }
+        }
+
+        return [$min, $max];
+    }
+
+    private function parseDate(string $value): ?Carbon
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})#', $value, $matches) === 1) {
+            try {
+                return Carbon::createFromFormat('!d/m/Y', $matches[1].'/'.$matches[2].'/'.$matches[3]) ?: null;
+            } catch (Throwable) {
+                return null;
+            }
+        }
+
+        try {
+            return Carbon::parse($value);
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function resolveAkm(string $accountCode): string

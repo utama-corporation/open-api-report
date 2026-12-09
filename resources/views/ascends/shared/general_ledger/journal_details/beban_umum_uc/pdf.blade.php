@@ -183,6 +183,13 @@
         }
         return number_format($value, 0, '.', ',');
     }
+
+    function formatKredit_general_ledger_journal_details_beban_umum_uc($value)
+    {
+        $value = (float) $value;
+
+        return $value == 0 ? '-' : formatAmount_general_ledger_journal_details_beban_umum_uc($value);
+    }
   @endphp
 
   <h1 class="report-companyTitle">{{ $headerCompany }}</h1>
@@ -217,7 +224,7 @@
               </td>
               <td>{{ (string) ($item['description'] ?? '') }}</td>
               <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($item['amount_db'] ?? 0) }}</td>
-              <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($item['amount_cr'] ?? 0) }}</td>
+              <td class="number nowrap">{{ formatKredit_general_ledger_journal_details_beban_umum_uc($item['amount_cr'] ?? 0) }}</td>
               <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($item['amount'] ?? 0) }}</td>
             </tr>
           @endforeach
@@ -225,7 +232,7 @@
             <td colspan="3" class="center">Total {{ (string) ($group['account_name'] ?? '') }} :
             </td>
             <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($group['subtotal_db'] ?? 0) }}</td>
-            <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($group['subtotal_cr'] ?? 0) }}</td>
+            <td class="number nowrap">{{ formatKredit_general_ledger_journal_details_beban_umum_uc($group['subtotal_cr'] ?? 0) }}</td>
             <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($group['subtotal'] ?? 0) }}</td>
           </tr>
         @endforeach
@@ -233,7 +240,7 @@
         <tr class="grand-row">
           <td colspan="3" class="center" style="font-size: 11px;">Grand Total</td>
           <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($grandTotalDb) }}</td>
-          <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($grandTotalCr) }}</td>
+          <td class="number nowrap">{{ formatKredit_general_ledger_journal_details_beban_umum_uc($grandTotalCr) }}</td>
           <td class="number nowrap">{{ formatAmount_general_ledger_journal_details_beban_umum_uc($grandTotal) }}</td>
         </tr>
       </tbody>

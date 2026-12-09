@@ -28,6 +28,10 @@ class PendapatanDanBiayaLainBaruReportService
         $startDate = trim((string) ($filters['Date.StartDate'] ?? $filters['Date_StartDate'] ?? $filters['StartDate'] ?? $filters['start_date'] ?? ''));
         $endDate = trim((string) ($filters['Date.EndDate'] ?? $filters['Date_EndDate'] ?? $filters['EndDate'] ?? $filters['end_date'] ?? ''));
 
+        if ($startDate === '' && $endDate === '') {
+            [$startDate, $endDate] = $this->voucherDateRange($allRows);
+        }
+
         $filtered = $this->applyFilters($allRows, $company, $startDate, $endDate);
 
         if ($filtered === []) {
@@ -120,22 +124,8 @@ class PendapatanDanBiayaLainBaruReportService
 
     private function applyFilters(array $rows, string $company, string $startDate, string $endDate): array
     {
-        $start = null;
-        $end = null;
-
-        if ($startDate !== '') {
-            try {
-                $start = Carbon::parse($startDate)->startOfDay();
-            } catch (Throwable) {
-            }
-        }
-
-        if ($endDate !== '') {
-            try {
-                $end = Carbon::parse($endDate)->endOfDay();
-            } catch (Throwable) {
-            }
-        }
+        $start = $this->parseDate($startDate)?->startOfDay();
+        $end = $this->parseDate($endDate)?->endOfDay();
 
         $result = [];
 
@@ -260,29 +250,74 @@ class PendapatanDanBiayaLainBaruReportService
 
     private function resolvePeriod(string $startDate, string $endDate): array
     {
-        $startLabel = '';
-        $endLabel = '';
-
-        if ($startDate !== '') {
-            try {
-                $startLabel = Carbon::parse($startDate)->locale('id')->isoFormat('DD-MMM-YY');
-            } catch (Throwable) {
-                $startLabel = $startDate;
-            }
-        }
-
-        if ($endDate !== '') {
-            try {
-                $endLabel = Carbon::parse($endDate)->locale('id')->isoFormat('DD-MMM-YY');
-            } catch (Throwable) {
-                $endLabel = $endDate;
-            }
-        }
+        $startLabel = $this->parseDate($startDate)?->locale('id')->isoFormat('DD-MMM-YY') ?? $startDate;
+        $endLabel = $this->parseDate($endDate)?->locale('id')->isoFormat('DD-MMM-YY') ?? $endDate;
 
         return [
             'start' => $startLabel,
             'end' => $endLabel,
             'label' => 'Dari '.$startLabel.' s/d '.$endLabel,
         ];
+    }
+
+    /**
+     * Rentang tanggal voucher di XML, dipakai saat request tidak mengirim periode.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function voucherDateRange(array $rows): array
+    {
+        $min = null;
+        $max = null;
+
+        foreach ($rows as $row) {
+            $date = $this->parseDate((string) ($row['Voucher Date'] ?? ''));
+            if ($date === null) {
+                continue;
+            }
+
+            if ($min === null || $date->lessThan($min)) {
+                $min = $date;
+            }
+
+            if ($max === null || $date->greaterThan($max)) {
+                $max = $date;
+            }
+        }
+
+        return [
+            $min?->format('d/m/Y') ?? '',
+            $max?->format('d/m/Y') ?? '',
+        ];
+    }
+
+    private function parseDate(string $value): ?Carbon
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})#', $value, $matches) === 1) {
+            try {
+                return Carbon::createFromFormat('!d/m/Y', $matches[1].'/'.$matches[2].'/'.$matches[3]) ?: null;
+            } catch (Throwable) {
+                return null;
+            }
+        }
+
+        try {
+            return Carbon::parse($value);
+        } catch (Throwable) {
+            return null;
+        }
     }
 }

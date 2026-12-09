@@ -176,6 +176,9 @@
         function formatAmount_general_ledger_journal_details_pendapatan_dan_biaya_lain($value)
         {
             $value = (float) $value;
+            if ($value == 0) {
+                return '-';
+            }
             if ($value < 0) {
                 return '(' . number_format(abs($value), 1, '.', ',') . ')';
             }
