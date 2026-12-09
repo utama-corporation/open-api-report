@@ -30,9 +30,9 @@ use App\Services\Ascends\Shared\CustomReport\CheckPriceGroupA\DaftarHargaFurnitu
 use App\Services\Ascends\Shared\CustomReport\CheckPriceGroupA\DaftarHargaFurnitureSemiGrosirReportService;
 use App\Services\Ascends\Shared\CustomReport\CustomerOverLimitReportService;
 use App\Services\Ascends\Shared\CustomReport\DailySalesCodCbdReportService;
-use App\Services\Ascends\Shared\CustomReport\PelunasanCodReportService;
 use App\Services\Ascends\Shared\CustomReport\ItemDiscontinueReportService;
 use App\Services\Ascends\Shared\CustomReport\MonitoringSoSiTagihanReportService;
+use App\Services\Ascends\Shared\CustomReport\PelunasanCodReportService;
 use App\Services\Ascends\Shared\CustomReport\PembelianKayuPerPeriodeReportService;
 use App\Services\Ascends\Shared\CustomReport\PengirimanKursiDanMejaHarianReportService;
 use App\Services\Ascends\Shared\CustomReport\PengirimanLemariHarianReportService;
@@ -74,6 +74,7 @@ use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaKotorPerKategor
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaKotorRu12BulanReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaKotorRuReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LabaRugiUCReportService;
+use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuDbReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuV2DbReportService;
 use App\Services\Ascends\Shared\GeneralLedger\JournalDetails\LaporanLabaRugiGsuV2ReportService;
@@ -199,6 +200,7 @@ use App\Services\PdfGenerator;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use RuntimeException;
 use Throwable;
 
@@ -7065,7 +7067,6 @@ class AscendXmlTestController extends Controller
                 ]
             );
 
-            $reportData['period_label'] = 'Dari '.Carbon::parse($rawEndDate)->startOfMonth()->locale('id')->isoFormat('DD-MMM-YY').' s/d '.Carbon::parse($rawEndDate)->endOfMonth()->locale('id')->isoFormat('DD-MMM-YY');
             $reportData['company'] = $company;
             $reportData = $this->applyAscendSystemFields($request, $reportData);
         } catch (RuntimeException $exception) {
@@ -7122,7 +7123,6 @@ class AscendXmlTestController extends Controller
                 ]
             );
 
-            $reportData['period_label'] = 'Dari '.Carbon::parse($rawEndDate)->startOfMonth()->locale('id')->isoFormat('DD-MMM-YY').' s/d '.Carbon::parse($rawEndDate)->endOfMonth()->locale('id')->isoFormat('DD-MMM-YY');
             $reportData['company'] = $company;
             $reportData = $this->applyAscendSystemFields($request, $reportData);
         } catch (RuntimeException $exception) {
@@ -7179,7 +7179,6 @@ class AscendXmlTestController extends Controller
                 ]
             );
 
-            $reportData['period_label'] = 'Dari '.Carbon::parse($rawEndDate)->startOfMonth()->locale('id')->isoFormat('DD-MMM-YY').' s/d '.Carbon::parse($rawEndDate)->endOfMonth()->locale('id')->isoFormat('DD-MMM-YY');
             $reportData['company'] = $company;
             $reportData = $this->applyAscendSystemFields($request, $reportData);
         } catch (RuntimeException $exception) {
@@ -7291,6 +7290,39 @@ class AscendXmlTestController extends Controller
         ]);
     }
 
+    public function apiGeneralLedgerLaporanLabaRugiGsuDbPdf(
+        GenerateAscendsEmployeeListReportRequest $request,
+        LaporanLabaRugiGsuDbReportService $reportService,
+        PdfGenerator $pdfGenerator,
+        string $company,
+    ) {
+        try {
+            $company = $this->normalizeSharedHrmCompany($company);
+            [$startDate, $endDate] = $this->resolveAscendsReportDates($request);
+
+            $reportData = $reportService->buildReportData($company, $startDate, $endDate);
+            $reportData['company'] = $company;
+            $reportData = $this->applyAscendSystemFields($request, $reportData);
+        } catch (RuntimeException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        $pdf = $pdfGenerator->render('ascends.shared.general_ledger.journal_details.laporan_laba_rugi_gsu.pdf', [
+            'company' => $company,
+            'reportData' => $reportData,
+            'generatedAt' => now(),
+            'pdf_format' => 'A4',
+            'pdf_orientation' => 'portrait',
+            'pdf_simple_tables' => false,
+            'pdf_column_count' => 6,
+        ]);
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="Journal Details - Laporan Laba Rugi ('.$company.').pdf"',
+        ]);
+    }
+
     /**
      * Periode mengikuti pilihan di Ascend: field request dulu, lalu
      * fallback ke elemen tanggal pada XML (mis. Voucher Date).
@@ -7348,7 +7380,7 @@ class AscendXmlTestController extends Controller
                 $file = reset($file);
             }
 
-            if ($file instanceof \Illuminate\Http\UploadedFile && $file->isValid()) {
+            if ($file instanceof UploadedFile && $file->isValid()) {
                 $latest = $this->extractLatestDateFromXmlFile((string) $file->getRealPath());
                 if ($latest !== null) {
                     return $latest;
@@ -7451,13 +7483,13 @@ class AscendXmlTestController extends Controller
         if (preg_match('#^\d{1,2}/\d{1,2}/\d{4}$#', $value) === 1) {
             try {
                 return Carbon::createFromFormat('d/m/Y', $value);
-            } catch (\Throwable) {
+            } catch (Throwable) {
             }
         }
 
         try {
             return Carbon::parse($value);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return null;
         }
     }

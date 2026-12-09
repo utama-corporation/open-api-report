@@ -24,13 +24,16 @@ class LabaKotorRuReportService
         $rawStartDate = trim((string) ($filters['Date.StartDate'] ?? $filters['Date_StartDate'] ?? $filters['StartDate'] ?? $filters['start_date'] ?? ''));
         $rawEndDate = trim((string) ($filters['Date.EndDate'] ?? $filters['Date_EndDate'] ?? $filters['EndDate'] ?? $filters['end_date'] ?? ''));
 
-        if ($rawStartDate === '') {
-            throw new RuntimeException('Parameter Date.StartDate wajib dikirim.');
-        }
+        $startDate = $this->parseDate($rawStartDate);
 
-        $startDate = Carbon::parse($rawStartDate)->startOfDay();
-        $bulanA = $startDate->copy()->startOfMonth();
-        $bulanB = $bulanA->copy()->addMonth()->startOfMonth();
+        if ($startDate !== null) {
+            $bulanA = $startDate->copy()->startOfMonth();
+            $bulanB = $bulanA->copy()->addMonthNoOverflow()->startOfMonth();
+        } else {
+            // Tanpa filter request, bandingkan bulan terakhir di XML dengan bulan sebelumnya.
+            $bulanB = $this->latestVoucherMonth($allRows) ?? now()->startOfMonth();
+            $bulanA = $bulanB->copy()->subMonthNoOverflow()->startOfMonth();
+        }
 
         $filtered = $this->applyFilters($allRows, $bulanA, $bulanB);
 
@@ -61,6 +64,50 @@ class LabaKotorRuReportService
             'grand_total_b' => $grandTotalB,
             'grand_total_a' => $grandTotalA,
         ];
+    }
+
+    private function latestVoucherMonth(array $rows): ?Carbon
+    {
+        $latest = null;
+
+        foreach ($rows as $row) {
+            $date = $this->parseDate((string) ($row['Voucher Date'] ?? ''));
+            if ($date !== null && ($latest === null || $date->greaterThan($latest))) {
+                $latest = $date;
+            }
+        }
+
+        return $latest?->startOfMonth();
+    }
+
+    private function parseDate(string $value): ?Carbon
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})#', $value, $matches) === 1) {
+            try {
+                return Carbon::createFromFormat('!d/m/Y', $matches[1].'/'.$matches[2].'/'.$matches[3]) ?: null;
+            } catch (Throwable) {
+                return null;
+            }
+        }
+
+        try {
+            return Carbon::parse($value);
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function parseXml(string $xmlContents, string $sourceLabel): array
@@ -503,10 +550,17 @@ class LabaKotorRuReportService
             $amountB = $totalSalesB - $totalHppB;
             $amountA = $totalSalesA - $totalHppA;
 
-            $rasioB = $totalSalesB != 0 ? round(abs($amountB) / $totalSalesB * 100, 2) : 0;
-            $rasioA = $totalSalesA != 0 ? round(abs($amountA) / $totalSalesA * 100, 2) : 0;
+            $rasioB = $totalSalesB != 0 ? round(abs($amountB) / $totalSalesB * 100, 2) : null;
+            $rasioA = $totalSalesA != 0 ? round(abs($amountA) / $totalSalesA * 100, 2) : null;
 
-            $selisih = $this->computeSelisih($amountB, $amountA);
+            // Grup POTONGAN tidak punya basis penjualan, jadi rasio tidak ditampilkan.
+            if ($key === 'POTONGAN') {
+                $rasioB = null;
+                $rasioA = null;
+            }
+
+            // Referensi tidak menampilkan % BEDA jika bulan pembanding kosong.
+            $selisih = abs($amountA) < 0.01 ? null : $this->computeSelisih($amountB, $amountA);
 
             $merged[] = [
                 'name' => $key,
@@ -534,26 +588,33 @@ class LabaKotorRuReportService
 
         foreach ($itemsB as $item) {
             $key = $item['account_name'];
-            $merged[$key] = [
-                'account_name' => $item['account_name'],
-                'no_urut' => $item['no_urut'] ?? 1,
-                'amount_b' => $item['amount'],
-                'amount_a' => 0,
-            ];
-        }
 
-        foreach ($itemsA as $item) {
-            $key = $item['account_name'];
-            if (isset($merged[$key])) {
-                $merged[$key]['amount_a'] = $item['amount'];
-            } else {
+            if (! isset($merged[$key])) {
                 $merged[$key] = [
                     'account_name' => $item['account_name'],
                     'no_urut' => $item['no_urut'] ?? 1,
                     'amount_b' => 0,
-                    'amount_a' => $item['amount'],
+                    'amount_a' => 0,
                 ];
             }
+
+            // Nama akun yang sama digabung, bukan ditimpa, agar total item = total grup.
+            $merged[$key]['amount_b'] += $item['amount'];
+        }
+
+        foreach ($itemsA as $item) {
+            $key = $item['account_name'];
+
+            if (! isset($merged[$key])) {
+                $merged[$key] = [
+                    'account_name' => $item['account_name'],
+                    'no_urut' => $item['no_urut'] ?? 1,
+                    'amount_b' => 0,
+                    'amount_a' => 0,
+                ];
+            }
+
+            $merged[$key]['amount_a'] += $item['amount'];
         }
 
         $merged = array_values($merged);

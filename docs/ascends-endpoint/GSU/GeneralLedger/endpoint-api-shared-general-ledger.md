@@ -40,6 +40,14 @@ Nama user print pada footer dibaca dari parameter field `Sys_Username`.
 - Laporan Laba Kotor Per Kategori: `POST http://192.168.10.100:5006/api/internal/ascends/gsu/general_ledger/journal_details/laba-kotor-per-kategori/pdf`
 - Laporan Laba Kotor (Periode 12 Bulan/Tahunan) (RU): `POST http://192.168.10.100:5006/api/internal/ascends/gsu/general_ledger/journal_details/laba-kotor-ru-12-bulan/pdf`
 
+### Endpoint DB Laporan Laba Rugi GSU
+
+`POST http://192.168.10.100:5006/api/internal/ascends/gsu/general_ledger/journal_details/laporan-laba-rugi/db/pdf`
+
+Data diambil langsung dari database `AS_GSU` (`AC_JournalDetails`/`AC_JournalHeader`/`AC_Accounts`), sehingga XML data besar tidak diperlukan. Periode tetap dibaca dari `Date.StartDate`/`Date.EndDate` atau elemen tanggal pada XML (mis. `Voucher Date`); jika keduanya tidak ada, dipakai tanggal voucher terakhir di database. PDF yang dihasilkan sama dengan endpoint XML `laporan-laba-rugi/pdf`.
+
+Laporan yang sama juga bisa dicetak tanpa aplikasi Ascend dari halaman internal `/ascend-test`, kartu **Laba Rugi GSU (Database)** (pilih tanggal awal/akhir, lalu Download PDF).
+
 ## Endpoint GSU Trial Balance Monthly
 
 - Laporan Laba Rugi Multi Periode: `POST http://192.168.10.100:5006/api/internal/ascends/gsu/general_ledger/trial_balance_monthly/laba-rugi-multi-periode/pdf`

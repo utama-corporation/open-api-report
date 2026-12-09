@@ -48,9 +48,14 @@ class LabaKotorPerKategoriReportService
             throw new RuntimeException('Tidak ada data yang memenuhi kriteria.');
         }
 
-        $comparisonDate = $endDate !== '' ? $endDate : $startDate;
-        $currentMonth = $this->resolveMonthKey($comparisonDate);
-        $previousMonth = $this->resolvePreviousMonthKey($comparisonDate);
+        // Bulan berjalan = bulan tanggal akhir; tanpa tanggal, pakai bulan voucher terakhir di XML.
+        $comparison = $this->parseDate($endDate)
+            ?? $this->latestVoucherMonth($filtered)
+            ?? $this->parseDate($startDate)
+            ?? now();
+
+        $currentMonth = $comparison->copy()->startOfMonth()->format('Y-m');
+        $previousMonth = $comparison->copy()->subMonthNoOverflow()->startOfMonth()->format('Y-m');
 
         $groups = $this->aggregateGroups($filtered, $currentMonth, $previousMonth);
 
@@ -75,7 +80,7 @@ class LabaKotorPerKategoriReportService
         }
         unset($group);
 
-        $period = $this->resolvePeriod($startDate, $endDate);
+        $period = $this->periodForMonth($currentMonth);
 
         $currentLabel = $this->formatMonthLabel($currentMonth);
         $previousLabel = $this->formatMonthLabel($previousMonth);
@@ -164,29 +169,48 @@ class LabaKotorPerKategoriReportService
         return $result;
     }
 
-    private function resolveMonthKey(string $dateString): string
+    private function latestVoucherMonth(array $rows): ?Carbon
     {
-        if ($dateString === '') {
-            return now()->format('Y-m');
+        $latest = null;
+
+        foreach ($rows as $row) {
+            $date = $this->parseDate((string) ($row['Voucher Date'] ?? ''));
+
+            if ($date !== null && ($latest === null || $date->greaterThan($latest))) {
+                $latest = $date;
+            }
         }
 
-        try {
-            return Carbon::parse($dateString)->format('Y-m');
-        } catch (Throwable) {
-            return now()->format('Y-m');
-        }
+        return $latest?->startOfMonth();
     }
 
-    private function resolvePreviousMonthKey(string $dateString): string
+    private function parseDate(string $value): ?Carbon
     {
-        if ($dateString === '') {
-            return now()->subMonth()->format('Y-m');
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})#', $value, $matches) === 1) {
+            try {
+                return Carbon::createFromFormat('!d/m/Y', $matches[1].'/'.$matches[2].'/'.$matches[3]) ?: null;
+            } catch (Throwable) {
+                return null;
+            }
         }
 
         try {
-            return Carbon::parse($dateString)->subMonth()->format('Y-m');
+            return Carbon::parse($value);
         } catch (Throwable) {
-            return now()->subMonth()->format('Y-m');
+            return null;
         }
     }
 
@@ -230,14 +254,7 @@ class LabaKotorPerKategoriReportService
             $amountDb = (float) ($row['Amount DB'] ?? 0);
             $amountCr = (float) ($row['Amount CR'] ?? 0);
 
-            $monthKey = '';
-            if ($voucherDate !== '') {
-                try {
-                    $monthKey = Carbon::parse($voucherDate)->format('Y-m');
-                } catch (Throwable) {
-                    continue;
-                }
-            }
+            $monthKey = $voucherDate !== '' ? ($this->parseDate($voucherDate)?->format('Y-m') ?? '') : '';
 
             if ($monthKey !== $currentMonth && $monthKey !== $previousMonth) {
                 continue;
@@ -337,31 +354,15 @@ class LabaKotorPerKategoriReportService
         return round(($current - $previous) / abs($previous) * 100, 2);
     }
 
-    private function resolvePeriod(string $startDate, string $endDate): array
+    private function periodForMonth(string $monthKey): array
     {
-        $startLabel = '';
-        $endLabel = '';
-
-        if ($startDate !== '') {
-            try {
-                $startLabel = $this->formatPeriodDate(Carbon::parse($startDate));
-            } catch (Throwable) {
-                $startLabel = $startDate;
-            }
-        }
-
-        if ($endDate !== '') {
-            try {
-                $endLabel = $this->formatPeriodDate(Carbon::parse($endDate));
-            } catch (Throwable) {
-                $endLabel = $endDate;
-            }
-        }
+        $start = Carbon::createFromFormat('!Y-m', $monthKey)->startOfMonth();
+        $end = $start->copy()->endOfMonth();
 
         return [
-            'start' => $startLabel,
-            'end' => $endLabel,
-            'label' => 'Dari '.$startLabel.' s/d '.$endLabel,
+            'start' => $this->formatPeriodDate($start),
+            'end' => $this->formatPeriodDate($end),
+            'label' => 'Dari '.$this->formatPeriodDate($start).' s/d '.$this->formatPeriodDate($end),
         ];
     }
 

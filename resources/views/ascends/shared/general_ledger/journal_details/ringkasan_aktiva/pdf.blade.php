@@ -280,7 +280,17 @@
             </table>
         @endif
     @else
+        <p style="font-size: 12px; font-weight: bold; margin: 0 0 4px 0;">Detail</p>
         <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="col-account">Akun</th>
+                    <th class="col-keterangan">Keterangan</th>
+                    <th class="col-debet">Debet</th>
+                    <th class="col-kredit">Kredit</th>
+                    <th class="col-jumlah">Jumlah</th>
+                </tr>
+            </thead>
             <tbody>
                 <tr class="empty-row">
                     <td colspan="5" class="center">Tidak ada data.</td>

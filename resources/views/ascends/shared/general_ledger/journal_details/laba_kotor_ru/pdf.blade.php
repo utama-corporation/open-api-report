@@ -198,12 +198,11 @@
 
         function fmtPct_general_ledger_journal_details_laba_kotor_ru($value)
         {
-            $v = (float) $value;
-            $formatted = number_format(abs($v), 2, '.', ',') . '%';
-            if ($v < 0) {
-                return '(' . $formatted . ')';
+            if ($value === null || $value === '') {
+                return '- %';
             }
-            return $formatted;
+
+            return number_format((float) $value, 2, '.', ',') . '%';
         }
     @endphp
 
@@ -261,10 +260,10 @@
                     <tr class="margin-row">
                         <td>LABA (RUGI) KOTOR {{ $group['name'] }}</td>
                         <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laba_kotor_ru($group['amount_b'] ?? 0) }}</td>
-                        <td class="number nowrap">{{ fmtPct_general_ledger_journal_details_laba_kotor_ru($group['rasio_b'] ?? 0) }}</td>
+                        <td class="number nowrap">{{ fmtPct_general_ledger_journal_details_laba_kotor_ru($group['rasio_b'] ?? null) }}</td>
                         <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laba_kotor_ru($group['amount_a'] ?? 0) }}</td>
-                        <td class="number nowrap">{{ fmtPct_general_ledger_journal_details_laba_kotor_ru($group['rasio_a'] ?? 0) }}</td>
-                        <td class="number nowrap">{{ fmtPct_general_ledger_journal_details_laba_kotor_ru($group['selisih'] ?? 0) }}</td>
+                        <td class="number nowrap">{{ fmtPct_general_ledger_journal_details_laba_kotor_ru($group['rasio_a'] ?? null) }}</td>
+                        <td class="number nowrap">{{ fmtPct_general_ledger_journal_details_laba_kotor_ru($group['selisih'] ?? null) }}</td>
                     </tr>
                 @endforeach
 

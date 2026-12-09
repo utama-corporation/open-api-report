@@ -182,22 +182,12 @@
 
         function formatRasio_general_ledger_journal_details_laba_kotor_per_kategori($value)
         {
-            $v = (float) $value;
-            $formatted = number_format(abs($v), 2, '.', ',') . '%';
-            if ($v < 0) {
-                return '(' . $formatted . ')';
-            }
-            return $formatted;
+            return number_format((float) $value, 2, '.', ',') . '%';
         }
 
         function formatBeda($value)
         {
-            $v = (float) $value;
-            $formatted = number_format(abs($v), 2, '.', ',') . '%';
-            if ($v < 0) {
-                return '(' . $formatted . ')';
-            }
-            return $formatted;
+            return number_format((float) $value, 2, '.', ',') . '%';
         }
     @endphp
 
@@ -221,9 +211,6 @@
                 @php $globalRow = 0; @endphp
                 @foreach ($groups as $group)
                     @php $groupName = $group['name']; @endphp
-                    <tr class="section-header">
-                        <td colspan="6">{{ $groupName }}</td>
-                    </tr>
 
                     @foreach ($group['items'] as $item)
                         @php $globalRow++; @endphp
@@ -236,11 +223,11 @@
                             <td class="number nowrap {{ $currAmt < 0 ? 'number-negative' : '' }}">
                                 {{ formatAmount_general_ledger_journal_details_laba_kotor_per_kategori($currAmt) }}
                             </td>
-                            <td class="number nowrap">-</td>
+                            <td class="number nowrap"></td>
                             <td class="number nowrap {{ $prevAmt < 0 ? 'number-negative' : '' }}">
                                 {{ formatAmount_general_ledger_journal_details_laba_kotor_per_kategori($prevAmt) }}
                             </td>
-                            <td class="number nowrap">-</td>
+                            <td class="number nowrap"></td>
                             <td></td>
                         </tr>
                     @endforeach

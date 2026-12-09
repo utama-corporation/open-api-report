@@ -902,6 +902,12 @@ Route::post(
     ->name('api.internal.ascends.company.general_ledger.laporan-laba-rugi-2.db.pdf');
 
 Route::post(
+    '/internal/ascends/{company}/general_ledger/journal_details/laporan-laba-rugi/db/pdf',
+    [AscendXmlTestController::class, 'apiGeneralLedgerLaporanLabaRugiGsuDbPdf']
+)->whereIn('company', ['gsu'])
+    ->name('api.internal.ascends.company.general_ledger.laporan-laba-rugi.db.pdf');
+
+Route::post(
     '/internal/ascends/shared/general_ledger/journal_details/rekap-biaya-laba-rugi/pdf',
     [AscendXmlTestController::class, 'apiSharedGeneralLedgerRekapBiayaLabaRugiPdf']
 )->name('api.internal.ascends.shared.general_ledger.journal_details.rekap-biaya-laba-rugi.pdf');

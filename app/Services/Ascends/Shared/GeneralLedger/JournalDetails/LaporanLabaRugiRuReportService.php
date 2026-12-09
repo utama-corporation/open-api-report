@@ -94,7 +94,7 @@ class LaporanLabaRugiRuReportService
 
         $endDate = trim((string) ($filters['Date.EndDate'] ?? $filters['Date_EndDate'] ?? $filters['EndDate'] ?? $filters['end_date'] ?? ''));
 
-        $bulanB = Carbon::parse($endDate)->startOfMonth();
+        $bulanB = $this->resolveEndMonth($endDate, $allRows);
         $bulanA = $bulanB->copy()->subMonth()->startOfMonth();
 
         $filtered = $this->applyFilters($allRows);
@@ -268,6 +268,61 @@ class LaporanLabaRugiRuReportService
         $prefix = substr($accountCode, 0, 7);
 
         return self::PREFIX_TO_AKM[$prefix] ?? 'A';
+    }
+
+    /**
+     * Bulan B dari tanggal akhir request; tanpa tanggal, pakai tanggal paling
+     * akhir di XML (perilaku yang didokumentasikan untuk endpoint shared).
+     */
+    private function resolveEndMonth(string $endDate, array $rows): Carbon
+    {
+        $parsed = $this->parseAscendsDate($endDate);
+
+        if ($parsed === null) {
+            foreach ($rows as $row) {
+                $rowDate = $this->parseAscendsDate((string) ($row['Voucher Date'] ?? ''));
+
+                if ($rowDate !== null && ($parsed === null || $rowDate->greaterThan($parsed))) {
+                    $parsed = $rowDate;
+                }
+            }
+        }
+
+        if ($parsed === null) {
+            throw new RuntimeException('Tanggal laporan tidak ditemukan pada request maupun XML.');
+        }
+
+        return $parsed->startOfMonth();
+    }
+
+    private function parseAscendsDate(string $value): ?Carbon
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})#', $value, $matches) === 1) {
+            try {
+                return Carbon::createFromFormat('!d/m/Y', $matches[1].'/'.$matches[2].'/'.$matches[3]) ?: null;
+            } catch (Throwable) {
+                return null;
+            }
+        }
+
+        try {
+            return Carbon::parse($value);
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function filterByMonth(array $rows, Carbon $month): array

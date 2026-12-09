@@ -30,22 +30,24 @@ class LogAscendsRequest
         $postMaxSize = $this->toBytes((string) ini_get('post_max_size'));
 
         if ($contentLength > 0 && $postMaxSize > 0 && $contentLength > $postMaxSize) {
-            $this->writeLog($request, 413, 0, $contentLength);
-
-            return response()->json([
+            $response = response()->json([
                 'message' => 'Ukuran request melebihi post_max_size server.',
                 'content_length' => $contentLength,
                 'post_max_size' => ini_get('post_max_size'),
                 'upload_max_filesize' => ini_get('upload_max_filesize'),
                 'memory_limit' => ini_get('memory_limit'),
             ], 413);
+
+            $this->writeLog($request, $response->getStatusCode(), 0, $contentLength, $response);
+
+            return $response;
         }
 
         $startedAt = microtime(true);
         $response = $next($request);
         $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
-        $this->writeLog($request, $response->getStatusCode(), $durationMs, $contentLength);
+        $this->writeLog($request, $response->getStatusCode(), $durationMs, $contentLength, $response);
 
         return $response;
     }
@@ -65,7 +67,7 @@ class LogAscendsRequest
         }
     }
 
-    private function writeLog(Request $request, int $status, int $durationMs, int $contentLength): void
+    private function writeLog(Request $request, int $status, int $durationMs, int $contentLength, ?Response $response = null): void
     {
         $line = json_encode([
             'time' => now()->toIso8601String(),
@@ -79,6 +81,10 @@ class LogAscendsRequest
             'memory_limit' => ini_get('memory_limit'),
             'post_max_size' => ini_get('post_max_size'),
             'upload_max_filesize' => ini_get('upload_max_filesize'),
+            'request_keys' => array_values(array_keys($request->all())),
+            'xml_bytes' => is_string($request->input('xml')) ? strlen($request->input('xml')) : 0,
+            'response_type' => $response !== null ? (string) $response->headers->get('Content-Type') : '',
+            'response_bytes' => $response !== null ? strlen((string) $response->getContent()) : 0,
         ], JSON_UNESCAPED_SLASHES);
 
         if (is_string($line)) {

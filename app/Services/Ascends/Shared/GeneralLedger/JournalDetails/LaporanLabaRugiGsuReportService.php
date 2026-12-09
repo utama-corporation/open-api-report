@@ -101,8 +101,14 @@ class LaporanLabaRugiGsuReportService
 
     public function buildReportDataFromXml(string $xmlContents, string $sourceLabel = 'request xml payload', array $filters = []): array
     {
-        $allRows = $this->parseXml($xmlContents, $sourceLabel);
+        return $this->buildReportDataFromRows($this->parseXml($xmlContents, $sourceLabel), $filters);
+    }
 
+    /**
+     * @param  array<int, array<string, string>>  $allRows  baris dengan key Account Code/Account Name/Voucher Date/Amount DB/Amount CR
+     */
+    public function buildReportDataFromRows(array $allRows, array $filters = []): array
+    {
         if ($allRows === []) {
             throw new RuntimeException('Data jurnal tidak ditemukan pada XML.');
         }
@@ -110,7 +116,7 @@ class LaporanLabaRugiGsuReportService
         $startDate = trim((string) ($filters['Date.StartDate'] ?? $filters['Date_StartDate'] ?? $filters['StartDate'] ?? $filters['start_date'] ?? ''));
         $endDate = trim((string) ($filters['Date.EndDate'] ?? $filters['Date_EndDate'] ?? $filters['EndDate'] ?? $filters['end_date'] ?? ''));
 
-        $bulanB = Carbon::parse($endDate)->startOfMonth();
+        $bulanB = $this->resolveEndMonth($endDate, $allRows);
         $bulanA = $bulanB->copy()->subMonth()->startOfMonth();
 
         $lastDayOfStartMonth = null;
@@ -152,12 +158,13 @@ class LaporanLabaRugiGsuReportService
         $bebanUsaha = $this->findSectionTotal($sections, 'BEBAN USAHA');
         $lainnya = $this->findSectionTotal($sections, 'PENDAPATAN DAN BEBAN LAINNYA');
 
-        $labaKotorB = $pendapatan['display_subtotal_b'] + $hpp['display_subtotal_b'];
-        $labaKotorA = $pendapatan['display_subtotal_a'] + $hpp['display_subtotal_a'];
-        $labaUsahaB = $labaKotorB + $bebanUsaha['display_subtotal_b'];
-        $labaUsahaA = $labaKotorA + $bebanUsaha['display_subtotal_a'];
-        $labaSebelumPajakB = $labaUsahaB + $lainnya['display_subtotal_b'];
-        $labaSebelumPajakA = $labaUsahaA + $lainnya['display_subtotal_a'];
+        // Subtotal section sudah bertanda (HPP/beban negatif); display_subtotal hanya untuk tampilan.
+        $labaKotorB = $pendapatan['subtotal_b'] + $hpp['subtotal_b'];
+        $labaKotorA = $pendapatan['subtotal_a'] + $hpp['subtotal_a'];
+        $labaUsahaB = $labaKotorB + $bebanUsaha['subtotal_b'];
+        $labaUsahaA = $labaKotorA + $bebanUsaha['subtotal_a'];
+        $labaSebelumPajakB = $labaUsahaB + $lainnya['subtotal_b'];
+        $labaSebelumPajakA = $labaUsahaA + $lainnya['subtotal_a'];
 
         $pajakB = $this->sumAccountTotal($dataB, '721.000.171');
         $pajakA = $this->sumAccountTotal($dataA, '721.000.171');
@@ -165,6 +172,13 @@ class LaporanLabaRugiGsuReportService
         $signedPajakA = -1 * $pajakA;
         $labaBersihB = $labaSebelumPajakB + $signedPajakB;
         $labaBersihA = $labaSebelumPajakA + $signedPajakA;
+
+        $totalPenjualanB = (float) $totalPendapatanB['abs_b'];
+        $totalPenjualanA = (float) $totalPendapatanA['abs_a'];
+        $labaKotorRasioB = $totalPenjualanB > 0 ? round($labaKotorB / $totalPenjualanB * 100, 2) : 0;
+        $labaKotorRasioA = $totalPenjualanA > 0 ? round($labaKotorA / $totalPenjualanA * 100, 2) : 0;
+        $labaBersihRasioB = $totalPenjualanB > 0 ? round($labaBersihB / $totalPenjualanB * 100, 2) : 0;
+        $labaBersihRasioA = $totalPenjualanA > 0 ? round($labaBersihA / $totalPenjualanA * 100, 2) : 0;
 
         $period = $this->resolvePeriod($bulanB);
 
@@ -184,41 +198,43 @@ class LaporanLabaRugiGsuReportService
                     'label' => 'LABA (RUGI) KOTOR',
                     'amount_b' => $labaKotorB,
                     'amount_a' => $labaKotorA,
-                    'rasio_b' => 0,
-                    'rasio_a' => 0,
-                    'selisih' => $this->computeSelisih($labaKotorB, $labaKotorA),
+                    'rasio_b' => null,
+                    'rasio_a' => null,
+                    'selisih' => null,
                 ],
                 [
                     'label' => 'LABA (RUGI) USAHA / OPERASIONAL',
                     'amount_b' => $labaUsahaB,
                     'amount_a' => $labaUsahaA,
-                    'rasio_b' => 0,
-                    'rasio_a' => 0,
-                    'selisih' => $this->computeSelisih($labaUsahaB, $labaUsahaA),
+                    'rasio_b' => null,
+                    'rasio_a' => null,
+                    'selisih' => null,
                 ],
                 [
                     'label' => 'LABA (RUGI) BERSIH SEBELUM PAJAK',
                     'amount_b' => $labaSebelumPajakB,
                     'amount_a' => $labaSebelumPajakA,
-                    'rasio_b' => 0,
-                    'rasio_a' => 0,
-                    'selisih' => $this->computeSelisih($labaSebelumPajakB, $labaSebelumPajakA),
+                    // Referensi Crystal menampilkan rasio laba kotor di baris ini,
+                    // dan kolom pembanding selalu bertanda negatif.
+                    'rasio_b' => $labaKotorRasioB,
+                    'rasio_a' => -1 * $labaKotorRasioA,
+                    'selisih' => null,
                 ],
                 [
                     'label' => 'PAJAK',
                     'amount_b' => $signedPajakB,
                     'amount_a' => $signedPajakA,
-                    'rasio_b' => $totalPendapatanB['abs_b'] > 0 ? round(-1 * abs($pajakB) / $totalPendapatanB['abs_b'] * 100, 2) : 0,
-                    'rasio_a' => $totalPendapatanA['abs_a'] > 0 ? round(-1 * abs($pajakA) / $totalPendapatanA['abs_a'] * 100, 2) : 0,
-                    'selisih' => $this->computeSelisih($signedPajakB, $signedPajakA),
+                    'rasio_b' => $totalPenjualanB > 0 ? round(-1 * abs($pajakB) / $totalPenjualanB * 100, 2) : 0,
+                    'rasio_a' => $totalPenjualanA > 0 ? round(-1 * abs($pajakA) / $totalPenjualanA * 100, 2) : 0,
+                    'selisih' => null,
                 ],
                 [
                     'label' => 'LABA (RUGI) BERSIH SETELAH PAJAK',
                     'amount_b' => $labaBersihB,
                     'amount_a' => $labaBersihA,
-                    'rasio_b' => 0,
-                    'rasio_a' => 0,
-                    'selisih' => $this->computeSelisih($labaBersihB, $labaBersihA),
+                    'rasio_b' => $labaBersihRasioB,
+                    'rasio_a' => -1 * $labaBersihRasioA,
+                    'selisih' => null,
                 ],
             ],
         ];
@@ -305,6 +321,61 @@ class LaporanLabaRugiGsuReportService
         $prefix = substr($accountCode, 0, 7);
 
         return self::PREFIX_TO_AKM[$prefix] ?? 'A';
+    }
+
+    /**
+     * Bulan B dari tanggal akhir request; tanpa tanggal, pakai tanggal paling
+     * akhir di XML (perilaku yang didokumentasikan untuk endpoint shared).
+     */
+    private function resolveEndMonth(string $endDate, array $rows): Carbon
+    {
+        $parsed = $this->parseAscendsDate($endDate);
+
+        if ($parsed === null) {
+            foreach ($rows as $row) {
+                $rowDate = $this->parseAscendsDate((string) ($row['Voucher Date'] ?? ''));
+
+                if ($rowDate !== null && ($parsed === null || $rowDate->greaterThan($parsed))) {
+                    $parsed = $rowDate;
+                }
+            }
+        }
+
+        if ($parsed === null) {
+            throw new RuntimeException('Tanggal laporan tidak ditemukan pada request maupun XML.');
+        }
+
+        return $parsed->startOfMonth();
+    }
+
+    private function parseAscendsDate(string $value): ?Carbon
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})#', $value, $matches) === 1) {
+            try {
+                return Carbon::createFromFormat('!d/m/Y', $matches[1].'/'.$matches[2].'/'.$matches[3]) ?: null;
+            } catch (Throwable) {
+                return null;
+            }
+        }
+
+        try {
+            return Carbon::parse($value);
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function filterByMonth(array $rows, Carbon $month): array
@@ -480,14 +551,15 @@ class LaporanLabaRugiGsuReportService
                     $rasioBaseB = $forceNegateAmt ? $rawB : ($forcePosRas ? abs($rawB) : ($forceNegRas ? -1 * abs($rawB) : $rawB));
                     $rasioBaseA = $forceNegateAmt ? $rawA : ($forcePosRas ? abs($rawA) : ($forceNegRas ? -1 * abs($rawA) : $rawA));
 
-                    $isPajakAccount = $akm === 'BEBAN UMUM' && ($item['account_code'] ?? '') === '721.000.171';
-
-                    if (! $isPajakAccount) {
-                        $subtotalB += $rasioBaseB;
-                        $subtotalA += $rasioBaseA;
-                        $displaySubtotalB += $amountB;
-                        $displaySubtotalA += $amountA;
+                    // Pajak ditampilkan sebagai baris kalkulasi tersendiri, bukan item Beban Umum.
+                    if ($akm === 'BEBAN UMUM' && ($item['account_code'] ?? '') === '721.000.171') {
+                        continue;
                     }
+
+                    $subtotalB += $rasioBaseB;
+                    $subtotalA += $rasioBaseA;
+                    $displaySubtotalB += $amountB;
+                    $displaySubtotalA += $amountA;
 
                     $items[] = [
                         'account_name' => $item['account_name'],
@@ -542,10 +614,11 @@ class LaporanLabaRugiGsuReportService
         return $sections;
     }
 
-    private function computeSelisih(float $b, float $a): float
+    private function computeSelisih(float $b, float $a): ?float
     {
-        if (abs($a) < 0.01) {
-            return $b >= 0 ? 100 : -100;
+        // Referensi tidak menampilkan % BEDA jika salah satu bulan kosong.
+        if (abs($a) < 0.01 || abs($b) < 0.01) {
+            return null;
         }
 
         return round(($b - $a) / $a * 100, 2);

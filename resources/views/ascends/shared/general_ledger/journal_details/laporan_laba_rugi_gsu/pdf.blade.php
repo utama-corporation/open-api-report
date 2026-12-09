@@ -193,13 +193,38 @@
             return number_format($value, 0, '.', ',');
         }
 
-        function fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($value)
+        function fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($value, int $decimals = 2)
         {
-            $value = (float) $value;
-            if ($value < 0) {
-                return '(' . number_format(abs($value), 2, '.', ',') . ' %' . ')';
+            if ($value === null || $value === '') {
+                return '';
             }
-            return number_format($value, 2, '.', ',') . ' %';
+
+            return number_format((float) $value, $decimals, '.', ',') . '%';
+        }
+
+        // Baris kalkulasi Crystal memakai kurung untuk rasio negatif.
+        function fmtRasioCalc_general_ledger_journal_details_laporan_laba_rugi_gsu($value)
+        {
+            if ($value === null || $value === '') {
+                return '';
+            }
+
+            $value = (float) $value;
+
+            return $value < 0
+                ? '(' . number_format(abs($value), 2, '.', ',') . '%)'
+                : number_format($value, 2, '.', ',') . '%';
+        }
+
+        function fmtBeda_general_ledger_journal_details_laporan_laba_rugi_gsu($value, int $decimals)
+        {
+            if ($value === null || $value === '') {
+                return '';
+            }
+
+            $value = (float) $value;
+
+            return $value == 0.0 ? '-' : number_format($value, $decimals, '.', ',') . '%';
         }
     @endphp
 
@@ -243,7 +268,7 @@
                                 <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($item['rasio_b'] ?? 0) }}</td>
                                 <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laporan_laba_rugi_gsu($item['amount_a'] ?? 0) }}</td>
                                 <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($item['rasio_a'] ?? 0) }}</td>
-                                <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($item['selisih'] ?? 0) }}</td>
+                                <td class="number nowrap">{{ fmtBeda_general_ledger_journal_details_laporan_laba_rugi_gsu($item['selisih'] ?? null, 0) }}</td>
                             </tr>
                         @endforeach
 
@@ -253,7 +278,7 @@
                             <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($akmGroup['rasio_b'] ?? 0) }}</td>
                             <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laporan_laba_rugi_gsu($akmGroup['display_subtotal_a'] ?? $akmGroup['subtotal_a'] ?? 0) }}</td>
                             <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($akmGroup['rasio_a'] ?? 0) }}</td>
-                            <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($akmGroup['selisih'] ?? 0) }}</td>
+                            <td class="number nowrap">{{ fmtBeda_general_ledger_journal_details_laporan_laba_rugi_gsu($akmGroup['selisih'] ?? null, 2) }}</td>
                         </tr>
                     @endforeach
 
@@ -263,7 +288,7 @@
                         <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($section['rasio_b'] ?? 0) }}</td>
                         <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laporan_laba_rugi_gsu($section['display_subtotal_a'] ?? $section['subtotal_a'] ?? 0) }}</td>
                         <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($section['rasio_a'] ?? 0) }}</td>
-                        <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($section['selisih'] ?? 0) }}</td>
+                        <td class="number nowrap">{{ fmtBeda_general_ledger_journal_details_laporan_laba_rugi_gsu($section['selisih'] ?? null, 2) }}</td>
                     </tr>
                 @endforeach
 
@@ -271,10 +296,10 @@
                     <tr class="calculation-row">
                         <td>{{ $calc['label'] }}</td>
                         <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['amount_b'] ?? 0) }}</td>
-                        <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['rasio_b'] ?? 0) }}</td>
+                        <td class="number nowrap">{{ fmtRasioCalc_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['rasio_b'] ?? null) }}</td>
                         <td class="number nowrap">{{ fmtAmount_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['amount_a'] ?? 0) }}</td>
-                        <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['rasio_a'] ?? 0) }}</td>
-                        <td class="number nowrap">{{ fmtRasio_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['selisih'] ?? 0) }}</td>
+                        <td class="number nowrap">{{ fmtRasioCalc_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['rasio_a'] ?? null) }}</td>
+                        <td class="number nowrap">{{ fmtBeda_general_ledger_journal_details_laporan_laba_rugi_gsu($calc['selisih'] ?? null, 2) }}</td>
                     </tr>
                 @endforeach
             </tbody>
