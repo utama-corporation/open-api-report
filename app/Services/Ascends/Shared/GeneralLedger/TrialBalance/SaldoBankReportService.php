@@ -19,8 +19,17 @@ class SaldoBankReportService
             throw new RuntimeException('Data tidak ditemukan pada XML.');
         }
 
-        $dateEnd = trim((string) ($filters['DateEnd'] ?? ''));
-        $periodLabel = $this->resolvePeriodLabel($dateEnd);
+        $dateEnd = trim((string) (
+            $filters['DateEnd']
+            ?? $filters['Date.EndDate']
+            ?? $filters['Date_EndDate']
+            ?? $filters['EndDate']
+            ?? $filters['end_date']
+            ?? $filters['PerDate']
+            ?? $filters['per_date']
+            ?? ''
+        ));
+        $periodLabel = $this->resolvePeriodLabel($dateEnd, $allRows);
 
         $filtered = $this->applySelectionFormula($allRows);
 
@@ -118,18 +127,63 @@ class SaldoBankReportService
         return in_array($prefix7, ['111.102', '111.103'], true);
     }
 
-    private function resolvePeriodLabel(string $dateEnd): string
+    private function resolvePeriodLabel(string $dateEnd, array $rows): string
     {
-        if ($dateEnd === '') {
-            return '';
+        $date = $this->parseDate($dateEnd) ?? $this->latestDateFromRows($rows) ?? now();
+
+        return 'Per Tanggal '.$date->locale('id')->isoFormat('DD-MMM-YY');
+    }
+
+    /**
+     * Cari tanggal terakhir dari elemen XML yang mengandung "Date"/"Tanggal".
+     */
+    private function latestDateFromRows(array $rows): ?Carbon
+    {
+        $latest = null;
+
+        foreach ($rows as $row) {
+            foreach ($row as $key => $value) {
+                if (stripos((string) $key, 'date') === false && stripos((string) $key, 'tanggal') === false) {
+                    continue;
+                }
+
+                $date = $this->parseDate((string) $value);
+                if ($date !== null && ($latest === null || $date->greaterThan($latest))) {
+                    $latest = $date;
+                }
+            }
+        }
+
+        return $latest;
+    }
+
+    private function parseDate(string $value): ?Carbon
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return null;
+        }
+
+        // Nama bulan Indonesia → Inggris supaya bisa dibaca Carbon.
+        $value = str_ireplace(
+            ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Okt', 'Agu', 'Des'],
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Oct', 'Aug', 'Dec'],
+            $value
+        );
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse membacanya sebagai m/d/Y.
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})#', $value, $matches) === 1) {
+            try {
+                return Carbon::createFromFormat('!d/m/Y', $matches[1].'/'.$matches[2].'/'.$matches[3]) ?: null;
+            } catch (Throwable) {
+                return null;
+            }
         }
 
         try {
-            $date = Carbon::parse($dateEnd);
-
-            return 'Per Tanggal '.$date->locale('id')->isoFormat('DD-MMM-YY');
+            return Carbon::parse($value);
         } catch (Throwable) {
-            return 'Per Tanggal '.$dateEnd;
+            return null;
         }
     }
 

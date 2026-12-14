@@ -9052,16 +9052,18 @@ class AscendXmlTestController extends Controller
             }
 
             $company = $this->normalizeSharedHrmCompany($dbCompanyName);
-            $dateStart = trim((string) $request->input('DateStart', ''));
-            $dateEnd = trim((string) $request->input('DateEnd', ''));
+
+            $allInput = $request->all();
+            $rawStartDate = $allInput['Date.StartDate'] ?? $allInput['Date_StartDate'] ?? $allInput['StartDate'] ?? '';
+            $rawEndDate = $allInput['Date.EndDate'] ?? $allInput['Date_EndDate'] ?? $allInput['EndDate'] ?? '';
 
             $reportData = $reportService->buildReportDataFromXml(
                 $xmlPayload,
                 $sourceLabel,
                 [
-                    'DateStart' => $dateStart,
-                    'DateEnd' => $dateEnd,
                     'company' => $company,
+                    'Date.StartDate' => $rawStartDate,
+                    'Date.EndDate' => $rawEndDate,
                 ],
             );
 

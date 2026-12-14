@@ -239,6 +239,15 @@
         </table>
     @else
         <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="col-tanggal">Tanggal</th>
+                    <th class="col-keterangan">Keterangan</th>
+                    <th class="col-debet">Debet</th>
+                    <th class="col-kredit">Kredit</th>
+                    <th class="col-jumlah">Jumlah</th>
+                </tr>
+            </thead>
             <tbody>
                 <tr class="empty-row">
                     <td colspan="5">Tidak ada data.</td>

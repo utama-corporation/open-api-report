@@ -164,6 +164,8 @@
     $signatureStaffLabel = strtoupper($headerCompany) === 'GSU' ? '(Staff Piutang)' : '(Staff Kasir)';
     $headerTitle = 'Laporan Penerimaan Uang Muka Penjualan';
     $headerSubtitle = trim((string) ($reportData['period_label'] ?? ''));
+    // $headerSubtitle = 'Per Tanggal : 12-Des-26';
+
     $generatedByName = trim((string) ($reportData['printed_by'] ?? ''));
     $globalRow = 0;
 
