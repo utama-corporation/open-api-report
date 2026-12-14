@@ -145,9 +145,9 @@ class PembelianStTimelineHarianTonReportFeatureTest extends TestCase
         $connection->shouldReceive('select')
             ->once()
             ->andReturn([
-                (object) ['NmSupplier' => 'B', 'TglLaporan' => '2026-11-01', 'STTon' => '2.5'],
-                (object) ['NmSupplier' => 'A', 'TglLaporan' => '2026-11-02', 'STTon' => '1.25'],
-                (object) ['NmSupplier' => 'A', 'TglLaporan' => '2026-11-02', 'STTon' => '0.75'],
+                (object) ['NmSupplier' => 'B', 'TglLaporan' => '2026-11-01', 'STTon' => '2.5', 'PO' => '7.5', 'Sisa' => '3'],
+                (object) ['NmSupplier' => 'A', 'TglLaporan' => '2026-11-02', 'STTon' => '1.25', 'PO' => '10', 'Sisa' => '4.5'],
+                (object) ['NmSupplier' => 'A', 'TglLaporan' => '2026-11-02', 'STTon' => '0.75', 'PO' => '10', 'Sisa' => '4.5'],
             ]);
 
         DB::shouldReceive('connection')->once()->andReturn($connection);
@@ -156,6 +156,10 @@ class PembelianStTimelineHarianTonReportFeatureTest extends TestCase
 
         $this->assertSame(['2026-11-01', '2026-11-02', '2026-11-03'], $data['date_keys']);
         $this->assertSame(['A', 'B'], array_column($data['rows'], 'supplier'));
+        $this->assertSame(10.0, $data['rows'][0]['po']);
+        $this->assertSame(4.5, $data['rows'][0]['sisa']);
+        $this->assertSame(7.5, $data['rows'][1]['po']);
+        $this->assertSame(3.0, $data['rows'][1]['sisa']);
         $this->assertSame(2.0, $data['rows'][0]['total_ton']);
         $this->assertSame(2.0, $data['rows'][0]['min_ton']);
         $this->assertSame(2.0, $data['rows'][0]['max_ton']);
@@ -164,6 +168,8 @@ class PembelianStTimelineHarianTonReportFeatureTest extends TestCase
         $this->assertSame(2.5, $data['rows'][1]['avg_ton']);
         $this->assertSame(0.0, $data['totals']['by_date']['2026-11-03']);
         $this->assertSame(4.5, $data['totals']['grand_total']);
+        $this->assertSame(17.5, $data['totals']['po']);
+        $this->assertSame(7.5, $data['totals']['sisa']);
         $this->assertSame(2.0, $data['totals']['min_ton']);
         $this->assertSame(2.5, $data['totals']['max_ton']);
         $this->assertSame(2.25, $data['totals']['avg_ton']);
@@ -184,6 +190,10 @@ class PembelianStTimelineHarianTonReportFeatureTest extends TestCase
         $this->assertStringContainsString('Laporan Pembelian ST Time Line Harian (Ton)', $text);
         $this->assertStringContainsString('Periode 01-Nov-26 s/d 30-Nov-26', $text);
         $this->assertStringContainsString('ALUNG', $text);
+        $this->assertStringContainsString('PO', $text);
+        $this->assertStringContainsString('Sisa', $text);
+        $this->assertStringContainsString('12.50', $text);
+        $this->assertStringContainsString('3.75', $text);
         $this->assertStringContainsString('4.45', $text);
         $this->assertStringContainsString('5.18', $text);
         $this->assertStringContainsString('9.64', $text);
@@ -211,6 +221,8 @@ class PembelianStTimelineHarianTonReportFeatureTest extends TestCase
             'rows' => [
                 [
                     'supplier' => 'ALUNG',
+                    'po' => 12.5,
+                    'sisa' => 3.75,
                     'values' => ['2026-11-19' => 4.4542, '2026-11-20' => 5.1822],
                     'total_ton' => 9.6364,
                     'min_ton' => 4.4542,
@@ -221,6 +233,8 @@ class PembelianStTimelineHarianTonReportFeatureTest extends TestCase
             'totals' => [
                 'by_date' => ['2026-11-19' => 4.4542, '2026-11-20' => 5.1822],
                 'grand_total' => 9.6364,
+                'po' => 12.5,
+                'sisa' => 3.75,
                 'min_ton' => 4.4542,
                 'max_ton' => 5.1822,
                 'avg_ton' => 4.8182,

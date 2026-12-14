@@ -2609,7 +2609,7 @@ return [
         'parameter_count' => (int) env('PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_PARAMETER_COUNT', 2),
         'expected_columns' => array_filter(array_map('trim', explode(',', (string) env(
             'PEMBELIAN_ST_TIMELINE_HARIAN_TON_REPORT_EXPECTED_COLUMNS',
-            'TglLaporan,Jenis,STTon'
+            'TglLaporan,STTon,PO,Sisa'
         )))),
     ],
 

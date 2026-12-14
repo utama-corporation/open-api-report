@@ -77,7 +77,7 @@ class PembelianStTimelineHarianTonController extends Controller
             'pdf_orientation' => $orientation,
             'pdf_simple_tables' => false,
 
-            'pdf_column_count' => max(3, 3 + count($dateColumns)),
+            'pdf_column_count' => max(3, 8 + count($dateColumns)),
         ]);
 
         $filename = 'Laporan-Pembelian-ST-Time-Line-Harian-Ton.pdf';

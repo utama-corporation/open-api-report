@@ -147,6 +147,10 @@ class PembelianStTimelineTonReportService
 
         /** @var array<string, array<string, float>> $bySupplier */
         $bySupplier = [];
+        /** @var array<string, float|null> $poBySupplier */
+        $poBySupplier = [];
+        /** @var array<string, float|null> $sisaBySupplier */
+        $sisaBySupplier = [];
         /** @var array<string, float> $totalsByDate */
         $totalsByDate = [];
         /** @var array<string, true> $dateKeySet */
@@ -155,6 +159,9 @@ class PembelianStTimelineTonReportService
         foreach ($rows as $row) {
             $supplier = trim((string) ($row['supplier'] ?? ''));
             $supplier = $supplier !== '' ? $supplier : '-';
+
+            $poBySupplier[$supplier] ??= $row['po'] ?? null;
+            $sisaBySupplier[$supplier] ??= $row['sisa'] ?? null;
 
             $dateKey = (string) ($row['date_key'] ?? '');
             if ($dateKey === '') {
@@ -235,6 +242,8 @@ class PembelianStTimelineTonReportService
 
             $outRows[] = [
                 'supplier' => $supplier,
+                'po' => $poBySupplier[$supplier] ?? null,
+                'sisa' => $sisaBySupplier[$supplier] ?? null,
                 'values' => $values,
                 'total_ton' => $rowTotal,
                 'min_ton' => $stats['min'],
@@ -254,6 +263,8 @@ class PembelianStTimelineTonReportService
             'totals' => [
                 'by_date' => $totalsByDate,
                 'grand_total' => $grandTotal,
+                'po' => array_sum($poBySupplier),
+                'sisa' => array_sum($sisaBySupplier),
                 'min_ton' => $grandStats['min'],
                 'max_ton' => $grandStats['max'],
                 'avg_ton' => $grandStats['avg'],
@@ -295,8 +306,9 @@ class PembelianStTimelineTonReportService
      * - month_label: "m" (02, 03, ...)
      * - supplier: string
      * - ton: float
+     * - po, sisa: ?float (nilai per supplier, berulang di tiap tanggal)
      *
-     * @return array<int, array{date_key: string, month_key: string, month_label: string, year: int, month: int, supplier: string, ton: float}>
+     * @return array<int, array{date_key: string, month_key: string, month_label: string, year: int, month: int, supplier: string, ton: float, po: ?float, sisa: ?float}>
      */
     private function fetch(string $startDate, string $endDate): array
     {
@@ -330,6 +342,8 @@ class PembelianStTimelineTonReportService
                 'month' => $month,
                 'supplier' => $supplier,
                 'ton' => $ton,
+                'po' => $this->toFloat($item['PO'] ?? null),
+                'sisa' => $this->toFloat($item['Sisa'] ?? null),
             ];
         }
 

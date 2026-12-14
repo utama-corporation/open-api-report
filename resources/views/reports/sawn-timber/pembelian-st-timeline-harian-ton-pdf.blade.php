@@ -151,10 +151,12 @@
         $dateCount = count($dateColumns);
         $noWidth = 3.0;
         $supplierWidth = $dateCount >= 8 ? 18.0 : 22.0;
+        $poWidth = 6.0;
+        $sisaWidth = 6.0;
         $totalWidth = 8.0;
         $statWidth = 4.0;
         $dateWidth = $dateCount > 0
-            ? (100.0 - $noWidth - $supplierWidth - $totalWidth - ($statWidth * 3)) / $dateCount
+            ? (100.0 - $noWidth - $supplierWidth - $poWidth - $sisaWidth - $totalWidth - ($statWidth * 3)) / $dateCount
             : 0.0;
     @endphp
 
@@ -165,6 +167,8 @@
         <colgroup>
             <col style="width: {{ $noWidth }}%;">
             <col style="width: {{ $supplierWidth }}%;">
+            <col style="width: {{ $poWidth }}%;">
+            <col style="width: {{ $sisaWidth }}%;">
             @foreach ($dateColumns as $column)
                 <col style="width: {{ number_format($dateWidth, 4, '.', '') }}%;">
             @endforeach
@@ -177,6 +181,8 @@
             <tr>
                 <th rowspan="2" style="width: {{ $noWidth }}%;">No</th>
                 <th rowspan="2" style="width: {{ $supplierWidth }}%;">Supplier</th>
+                <th rowspan="2" style="width: {{ $poWidth }}%;">PO</th>
+                <th rowspan="2" style="width: {{ $sisaWidth }}%;">Sisa</th>
                 @foreach ($monthGroups as $group)
                     <th colspan="{{ $group['count'] }}"
                         style="width: {{ number_format($dateWidth * (int) $group['count'], 4, '.', '') }}%;">
@@ -204,6 +210,8 @@
                 <tr class="data-row {{ $loop->odd ? 'row-odd' : 'row-even' }}">
                     <td>{{ $loop->iteration }}</td>
                     <td class="supplier">{{ $row['supplier'] ?? '-' }}</td>
+                    <td class="day-cell">{{ $fmtTon((float) ($row['po'] ?? 0.0)) }}</td>
+                    <td class="day-cell">{{ $fmtTon((float) ($row['sisa'] ?? 0.0)) }}</td>
                     @foreach ($dateColumns as $column)
                         <td class="day-cell">{{ $fmtTon((float) ($values[$column['key']] ?? 0.0)) }}</td>
                     @endforeach
@@ -214,13 +222,15 @@
                 </tr>
             @empty
                 <tr class="empty-state-row">
-                    <td colspan="{{ 6 + $dateCount }}">Tidak ada data.</td>
+                    <td colspan="{{ 8 + $dateCount }}">Tidak ada data.</td>
                 </tr>
             @endforelse
 
             @if ($rows !== [])
                 <tr class="totals-row">
                     <td colspan="2">Grand Total</td>
+                    <td class="day-cell">{{ $fmtTon((float) ($totals['po'] ?? 0.0)) }}</td>
+                    <td class="day-cell">{{ $fmtTon((float) ($totals['sisa'] ?? 0.0)) }}</td>
                     @foreach ($dateColumns as $column)
                         <td class="day-cell">{{ $fmtTon((float) ($totalsByDate[$column['key']] ?? 0.0)) }}</td>
                     @endforeach
