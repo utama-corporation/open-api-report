@@ -98,7 +98,7 @@
             background: #eef2f8;
         }
 
-        .supplier {
+        table.data-table td.supplier {
             text-align: left;
             white-space: nowrap;
             overflow: hidden;
@@ -107,7 +107,7 @@
 
         .day-cell {
             font-family: "Calibri", "Courier New", monospace;
-            font-size: 7px;
+            font-size: 8.5px;
             padding: 2px 0 !important;
             white-space: nowrap;
         }
@@ -149,12 +149,12 @@
             : number_format($value, 2, '.', '');
 
         $dateCount = count($dateColumns);
-        $noWidth = 3.0;
-        $supplierWidth = $dateCount >= 8 ? 18.0 : 22.0;
-        $poWidth = 6.0;
-        $sisaWidth = 6.0;
-        $totalWidth = 8.0;
-        $statWidth = 4.0;
+        $noWidth = 2.5;
+        $supplierWidth = $dateCount >= 8 ? 12.0 : 22.0;
+        $poWidth = 4.0;
+        $sisaWidth = 4.0;
+        $totalWidth = 4.5;
+        $statWidth = 3.0;
         $dateWidth = $dateCount > 0
             ? (100.0 - $noWidth - $supplierWidth - $poWidth - $sisaWidth - $totalWidth - ($statWidth * 3)) / $dateCount
             : 0.0;
