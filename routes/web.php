@@ -47,6 +47,7 @@ use App\Http\Controllers\LabelS4SHidupPerJenisKayuController;
 use App\Http\Controllers\LabelS4SHidupPerProdukPerJenisKayuController;
 use App\Http\Controllers\LabelStHidupDetailController;
 use App\Http\Controllers\LaminatingHidupDetailController;
+use App\Http\Controllers\LaporanLabaRugiV2FormController;
 use App\Http\Controllers\LembarTallyHasilSawmillController;
 use App\Http\Controllers\MouldingHidupDetailController;
 use App\Http\Controllers\MutasiBarangJadiController;
@@ -242,6 +243,13 @@ Route::view('/', 'welcome');
 
 Route::get('/ascend-test', [AscendXmlTestController::class, 'index'])->name('ascend-test.index');
 Route::post('/ascend-test/pdf', [AscendXmlTestController::class, 'pdf'])->name('ascend-test.pdf');
+
+Route::prefix('reports/ascends/laporan-laba-rugi-2')
+    ->name('reports.ascends.laporan-laba-rugi-2.')
+    ->group(function (): void {
+        Route::get('/', [LaporanLabaRugiV2FormController::class, 'index'])->name('index');
+        Route::post('/pdf', [LaporanLabaRugiV2FormController::class, 'pdf'])->name('pdf');
+    });
 
 Route::prefix('reports/ascends/ru/hrm/employee-list/list-karyawan')
     ->name('reports.ascends.ru.hrm.employee-list.list-karyawan.')
