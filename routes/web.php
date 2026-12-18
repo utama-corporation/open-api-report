@@ -137,6 +137,8 @@ use App\Http\Controllers\PPS\StockMixerV2Controller;
 use App\Http\Controllers\PPS\StockRejectController;
 use App\Http\Controllers\PPS\StockWashingController;
 use App\Http\Controllers\PPS\StockWashingV2Controller;
+use App\Http\Controllers\BongkarStickController;
+use App\Http\Controllers\BongkarSusunController;
 use App\Http\Controllers\ProduksiFjPerNomorProduksiController;
 use App\Http\Controllers\ProduksiHuluHilirController;
 use App\Http\Controllers\ProduksiLaminatingPerNomorProduksiController;
@@ -1262,6 +1264,22 @@ Route::prefix('reports/management')->name('reports.management.')->group(function
         Route::post('/preview', [TimelineKbBulananMgntController::class, 'preview'])->name('preview');
         Route::post('/health', [TimelineKbBulananMgntController::class, 'health'])->name('health');
     });
+});
+
+Route::prefix('reports/bongkar-susun')->name('reports.bongkar-susun.')->group(function (): void {
+    Route::get('/', [BongkarSusunController::class, 'index'])->name('index');
+    Route::post('/download', [BongkarSusunController::class, 'download'])->name('download');
+    Route::post('/preview-pdf', [BongkarSusunController::class, 'download'])->name('preview-pdf');
+    Route::post('/preview', [BongkarSusunController::class, 'preview'])->name('preview');
+    Route::post('/health', [BongkarSusunController::class, 'health'])->name('health');
+});
+
+Route::prefix('reports/bongkar-stick')->name('reports.bongkar-stick.')->group(function (): void {
+    Route::get('/', [BongkarStickController::class, 'index'])->name('index');
+    Route::post('/download', [BongkarStickController::class, 'download'])->name('download');
+    Route::post('/preview-pdf', [BongkarStickController::class, 'download'])->name('preview-pdf');
+    Route::post('/preview', [BongkarStickController::class, 'preview'])->name('preview');
+    Route::post('/health', [BongkarStickController::class, 'health'])->name('health');
 });
 
 Route::prefix('reports/verifikasi')->name('reports.verifikasi.')->group(function (): void {

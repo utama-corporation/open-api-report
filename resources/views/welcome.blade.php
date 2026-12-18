@@ -1850,6 +1850,18 @@
                                 </a>
                             </div>
                             <div class="col-12 col-md-6">
+                                <a href="{{ route('reports.bongkar-susun.index') }}"
+                                    class="btn btn-outline-primary w-100 text-start">
+                                    Laporan Bongkar Susun
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <a href="{{ route('reports.bongkar-stick.index') }}"
+                                    class="btn btn-outline-primary w-100 text-start">
+                                    Laporan Bongkar Stick
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-6">
                                 <a href="{{ route('reports.verifikasi.bahan-yang-dihasilkan.index') }}"
                                     class="btn btn-outline-primary w-100 text-start">
                                     Laporan Rangkuman Bahan Yang Di Hasilkan

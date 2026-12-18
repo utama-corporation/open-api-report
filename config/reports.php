@@ -387,6 +387,20 @@ return [
         'query' => env('RANGKUMAN_BONGKAR_SUSUN_REPORT_QUERY'),
         'parameter_count' => (int) env('RANGKUMAN_BONGKAR_SUSUN_REPORT_PARAMETER_COUNT', 1),
     ],
+    'bongkar_susun' => [
+        'database_connection' => env('BONGKAR_SUSUN_REPORT_DB_CONNECTION', env('DB_CONNECTION')),
+        'stored_procedure' => env('BONGKAR_SUSUN_REPORT_PROCEDURE', 'SPWps_LapBongkarSusun'),
+        'call_syntax' => env('BONGKAR_SUSUN_REPORT_CALL_SYNTAX', 'exec'),
+        'query' => env('BONGKAR_SUSUN_REPORT_QUERY'),
+        'parameter_count' => (int) env('BONGKAR_SUSUN_REPORT_PARAMETER_COUNT', 1),
+    ],
+    'bongkar_stick' => [
+        'database_connection' => env('BONGKAR_STICK_REPORT_DB_CONNECTION', env('DB_CONNECTION')),
+        'stored_procedure' => env('BONGKAR_STICK_REPORT_PROCEDURE', 'SPWps_LapBongkarStick'),
+        'call_syntax' => env('BONGKAR_STICK_REPORT_CALL_SYNTAX', 'exec'),
+        'query' => env('BONGKAR_STICK_REPORT_QUERY'),
+        'parameter_count' => (int) env('BONGKAR_STICK_REPORT_PARAMETER_COUNT', 1),
+    ],
     'bahan_yang_dihasilkan' => [
         'database_connection' => env('BAHAN_YANG_DIHASILKAN_REPORT_DB_CONNECTION', env('DB_CONNECTION')),
         'stored_procedure' => env('BAHAN_YANG_DIHASILKAN_REPORT_PROCEDURE', 'SPWps_LapBahanYangDihasilkan'),
