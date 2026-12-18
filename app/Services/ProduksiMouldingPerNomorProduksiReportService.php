@@ -19,6 +19,11 @@ class ProduksiMouldingPerNomorProduksiReportService
             throw new RuntimeException('Data produksi moulding tidak ditemukan untuk nomor produksi tersebut.');
         }
 
+        $rows = app(ProduksiJenisKayuLookup::class)->attach(
+            $rows,
+            config('reports.produksi_moulding_per_nomor_produksi.database_connection') ?: null,
+        );
+
         return $this->buildReportData($noProduksi, $rows);
     }
 
@@ -408,6 +413,7 @@ class ProduksiMouldingPerNomorProduksiReportService
             'jmlh_batang' => $this->firstInt($row, $aliases['jmlh_batang']),
             'kubik' => $this->firstNumber($row, $aliases['kubik']),
             'no_spk_tujuan' => $this->firstNonEmptyString($row, $aliases['no_spk_tujuan']),
+            'jenis_kayu' => $this->firstNonEmptyString($row, ['JenisKayu', 'Jenis_Kayu', 'NamaJenisKayu', 'Jenis']),
         ];
     }
 
@@ -425,6 +431,7 @@ class ProduksiMouldingPerNomorProduksiReportService
             'jmlh_batang' => $this->firstInt($row, ['JmlhBatang', 'JumlahBatang', 'Batang']),
             'kubik' => $this->firstNumber($row, ['Kubik', 'M3']),
             'no_spk_tujuan' => $this->firstNonEmptyString($row, ['NoSPKTujuan', 'No_SPK_Tujuan', 'NoSPKTuj']),
+            'jenis_kayu' => $this->firstNonEmptyString($row, ['JenisKayu', 'Jenis_Kayu', 'NamaJenisKayu', 'Jenis']),
         ];
     }
 

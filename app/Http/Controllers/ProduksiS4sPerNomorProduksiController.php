@@ -38,6 +38,7 @@ class ProduksiS4sPerNomorProduksiController extends Controller
             'report' => $report,
             'generatedBy' => $generatedBy,
             'generatedAt' => now(),
+            'pdf_orientation' => 'landscape',
             'pdf_simple_tables' => false,
 
         ]);

@@ -395,6 +395,26 @@ abstract class ProduksiPerNomorProduksiReportTestCase extends TestCase
         $this->assertNull($report['totals']['rendemen_reproses']);
     }
 
+    public function test_pdf_view_prints_jenis_kayu_in_its_own_column(): void
+    {
+        $report = $this->build([
+            $this->spRow('Input', 'R.000001', ['JenisKayu' => 'RAMBUNG FJLB C/C']),
+            $this->spRow('Output', 'S.000001', ['JenisKayu' => 'JABON FJLB A/A']),
+        ]);
+
+        $html = view($this->pdfView(), [
+            'report' => $report,
+            'generatedBy' => null,
+            'generatedAt' => now(),
+            'pdf_simple_tables' => false,
+        ])->render();
+
+        $this->assertSame($this->expectedDetailTableCount(), substr_count($html, '>Jenis Kayu/Grade</th>'));
+        $this->assertStringContainsString('<td>R.000001</td>', $html);
+        $this->assertStringContainsString('<td>RAMBUNG FJLB C/C</td>', $html);
+        $this->assertStringContainsString('<td>JABON FJLB A/A</td>', $html);
+    }
+
     public function test_pdf_view_renders_detail_tables_with_reproses_sections(): void
     {
         $report = $this->build([

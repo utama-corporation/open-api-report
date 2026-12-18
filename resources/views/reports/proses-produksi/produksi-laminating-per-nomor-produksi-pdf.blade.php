@@ -244,10 +244,10 @@
 
         // Tinggi layout berurutan (mm): header halaman, overhead tiap pasangan tabel,
         // tinggi baris, baris rendemen, dan Rangkuman.
-        $pageHeightMm = 263;
+        $pageHeightMm = 176;
         $pageHeaderHeightMm = 28;
         $pairOverheadMm = 21;
-        $rowHeightMm = 4.9;
+        $rowHeightMm = 5.4;
         $rendemenHeightMm = 6.5;
         $summaryHeightMm = 27;
         $sectionGapMm = 3;
