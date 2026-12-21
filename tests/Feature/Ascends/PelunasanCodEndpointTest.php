@@ -42,11 +42,35 @@ XML;
         $this->assertPdfDisposition($response, 'attachment', 'Laporan Pelunasan COD & CBD.pdf');
     }
 
-    public function test_returns_explanatory_pdf_for_empty_dataset(): void
+    public function test_renders_empty_report_for_empty_dataset(): void
     {
         $response = $this->postJson(self::URL, [
             'xml' => '<?xml version="1.0" encoding="utf-8"?><NewDataSet />',
-            'PerDate' => '2026-12-07',
+            'PerDate' => '2026-12-14',
+        ]);
+
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Laporan Pelunasan COD & CBD.pdf');
+    }
+
+    public function test_renders_empty_report_for_empty_dataset_with_per_tanggal_field(): void
+    {
+        $response = $this->postJson(self::URL, [
+            'xml' => '<?xml version="1.0" encoding="utf-8"?><NewDataSet />',
+            'Per Tanggal' => '14/12/2026',
+        ]);
+
+        $response->assertOk();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->assertPdfDisposition($response, 'attachment', 'Laporan Pelunasan COD & CBD.pdf');
+    }
+
+    public function test_returns_explanatory_pdf_for_xml_without_known_records(): void
+    {
+        $response = $this->postJson(self::URL, [
+            'xml' => '<NewDataSet><Lain><Nilai>1</Nilai></Lain></NewDataSet>',
+            'PerDate' => '2026-12-14',
         ]);
 
         $response->assertOk();

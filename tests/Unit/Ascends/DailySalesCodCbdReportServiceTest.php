@@ -57,7 +57,7 @@ XML;
         $data = (new DailySalesCodCbdReportService)->buildReportDataFromXml($xml, 'test', ['per_date' => '2026-11-26']);
 
         $this->assertSame('Laporan Penjualan Harian COD & CBD', $data['title']);
-        $this->assertSame('Tanggal 26-Nov-26', $data['period_label']);
+        $this->assertSame('Per Tanggal : 26-Nov-26', $data['period_label']);
         $this->assertCount(2, $data['sections']);
 
         $cod = $data['sections'][0];
@@ -115,7 +115,7 @@ XML;
 
         $data = (new DailySalesCodCbdReportService)->buildReportDataFromXml($xml, 'test');
 
-        $this->assertSame('Tanggal 26-Nov-26', $data['period_label']);
+        $this->assertSame('Per Tanggal : 26-Nov-26', $data['period_label']);
     }
 
     public function test_renders_empty_report_for_empty_dataset(): void
@@ -124,7 +124,7 @@ XML;
 
         $this->assertSame([], $data['sections']);
         $this->assertSame(0.0, $data['grand_total_net']);
-        $this->assertSame('Tanggal 26-Nov-26', $data['period_label']);
+        $this->assertSame('Per Tanggal : 26-Nov-26', $data['period_label']);
     }
 
     public function test_rejects_xml_without_known_records(): void

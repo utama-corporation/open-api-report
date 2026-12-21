@@ -218,8 +218,8 @@
                 @foreach ($section['rows'] ?? [] as $row)
                     @php $globalRow++; @endphp
                     <tr class="{{ $globalRow % 2 === 0 ? 'row-even' : 'row-odd' }}">
-                        <td class="nowrap">{{ $row['invoice_date_label'] ?? '' }}</td>
-                        <td>{{ $row['invoice_number'] ?? '' }}</td>
+                        <td class="center nowrap">{{ $row['invoice_date_label'] ?? '' }}</td>
+                        <td class="center">{{ $row['invoice_number'] ?? '' }}</td>
                         <td>{{ $row['customer_name'] ?? '' }}</td>
                         <td>{{ $row['city'] ?? '' }}</td>
                         <td class="center">{{ $row['remark'] ?? '' }}</td>

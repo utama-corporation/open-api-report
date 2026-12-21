@@ -222,8 +222,8 @@
                 @foreach ($section['rows'] ?? [] as $row)
                     @php $globalRow++; @endphp
                     <tr class="{{ $globalRow % 2 === 0 ? 'row-even' : 'row-odd' }}">
-                        <td class="nowrap">{{ $row['invoice_date'] ?? '' }}</td>
-                        <td>{{ $row['invoice_number'] ?? '' }}</td>
+                        <td class="center nowrap">{{ $row['invoice_date'] ?? '' }}</td>
+                        <td class="center nowrap">{{ $row['invoice_number'] ?? '' }}</td>
                         <td>{{ $row['customer_name'] ?? '' }}</td>
                         <td>{{ $row['city'] ?? '' }}</td>
                         <td class="center">{{ $row['remark'] ?? '' }}</td>
@@ -234,7 +234,7 @@
                         <td class="number nowrap">{{ fmtPct_custom_report_pelunasan_cod($row['disc_pct'] ?? 0) }}</td>
                         <td class="number nowrap {{ ($row['net_total'] ?? 0) < 0 ? 'number-negative' : '' }}">
                             {{ fmtAmount_custom_report_pelunasan_cod($row['net_total'] ?? 0) }}</td>
-                        <td class="nowrap">{{ $row['payment_date'] ?? '' }}</td>
+                        <td class="center nowrap">{{ $row['payment_date'] ?? '' }}</td>
                         <td class="number nowrap {{ ($row['amount'] ?? 0) < 0 ? 'number-negative' : '' }}">
                             {{ fmtAmount_custom_report_pelunasan_cod($row['amount'] ?? 0) }}</td>
                         <td class="center">{{ $row['status'] ?? '' }}</td>

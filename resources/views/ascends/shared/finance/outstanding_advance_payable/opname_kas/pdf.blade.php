@@ -163,6 +163,7 @@
     $headerCompany = trim((string) ($company ?? ($reportData['company'] ?? '')));
     $headerTitle = 'Laporan Biaya Lain-lain Dibayar Dimuka';
     $headerSubtitle = trim((string) ($reportData['period_label'] ?? ''));
+    // $headerSubtitle = 'Per Tanggal : 19-Des-26';
     $generatedByName = trim((string) ($reportData['printed_by'] ?? ''));
     $globalRow = 0;
 

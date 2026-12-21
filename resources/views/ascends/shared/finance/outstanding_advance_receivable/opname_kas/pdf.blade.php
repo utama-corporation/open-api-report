@@ -164,10 +164,10 @@
     $signatureStaffLabel = strtoupper($headerCompany) === 'GSU' ? '(Staff Piutang)' : '(Staff Kasir)';
     $headerTitle = 'Laporan Penerimaan Uang Muka Penjualan';
     $headerSubtitle = trim((string) ($reportData['period_label'] ?? ''));
-    // $headerSubtitle = 'Per Tanggal : 12-Des-26';
-
+    // $headerSubtitle = 'Per Tanggal : 19-Des-26';
     $generatedByName = trim((string) ($reportData['printed_by'] ?? ''));
     $globalRow = 0;
+
 
     if (! function_exists('fmtAmount_finance_outstanding_advance_receivable_opname_kas')) {
         function fmtAmount_finance_outstanding_advance_receivable_opname_kas($value)

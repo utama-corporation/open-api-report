@@ -90,15 +90,15 @@ class CompanyReportController extends Controller
             'PayableSummaryDate.EndDate', 'SalesDate.EndDate',
         ],
         'per_date' => [
-            'per_date', 'PerDate', 'Per Date', 'tanggal', 'Tanggal', 'date', 'Date',
+            'per_date', 'PerDate', 'Per Date', 'Per Tanggal', 'Per_x0020_Tanggal', 'per_tanggal', 'PerTanggal', 'Per_Tanggal', 'tanggal', 'Tanggal', 'date', 'Date',
             'report_date', 'ReportDate', 'Report Date',
         ],
         'PerDate' => [
-            'per_date', 'PerDate', 'Per Date', 'tanggal', 'Tanggal', 'date', 'Date',
+            'per_date', 'PerDate', 'Per Date', 'Per Tanggal', 'Per_x0020_Tanggal', 'per_tanggal', 'PerTanggal', 'Per_Tanggal', 'tanggal', 'Tanggal', 'date', 'Date',
             'report_date', 'ReportDate', 'Report Date',
         ],
         'tanggal' => [
-            'tanggal', 'Tanggal', 'date', 'Date', 'per_date', 'PerDate',
+            'tanggal', 'Tanggal', 'date', 'Date', 'per_date', 'PerDate', 'Per Tanggal', 'Per_x0020_Tanggal', 'per_tanggal', 'PerTanggal', 'Per_Tanggal',
         ],
         'tahun' => [
             'tahun', 'Tahun', 'year', 'Year',

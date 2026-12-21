@@ -44,12 +44,46 @@ class LogAscendsRequest
         }
 
         $startedAt = microtime(true);
+
+        // DEBUG pelunasan-cod: rekam request mentah (header + query + body) agar
+        // sumber parameter tanggal dari Ascend bisa dipastikan. Hapus setelah selesai.
+        if (str_contains($request->path(), 'pelunasan-cod')) {
+            $this->dumpRawRequest($request);
+        }
+
         $response = $next($request);
         $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
         $this->writeLog($request, $response->getStatusCode(), $durationMs, $contentLength, $response);
 
         return $response;
+    }
+
+    /**
+     * Rekam seluruh isi request pelunasan-cod: header, query string, dan body
+     * apa adanya — bukan inferensi, sumber data mentah untuk verifikasi parameter.
+     */
+    private function dumpRawRequest(Request $request): void
+    {
+        $headers = collect($request->headers->all())
+            ->except(['authorization', 'cookie'])
+            ->map(fn (array $values): string => implode(', ', $values))
+            ->all();
+
+        $line = json_encode([
+            'time' => now()->toIso8601String(),
+            'method' => $request->method(),
+            'full_url' => $request->fullUrl(),
+            'query' => $request->query(),
+            'headers' => $headers,
+            'input' => $request->except(['xml', 'xml_file']),
+            'xml_bytes' => is_string($request->input('xml')) ? strlen($request->input('xml')) : 0,
+            'raw_body' => substr((string) $request->getContent(), 0, 2000),
+        ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+
+        if (is_string($line)) {
+            @file_put_contents(storage_path('logs/pelunasan-cod-raw.log'), $line.PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
     }
 
     private function raiseMemoryLimit(string $target): void

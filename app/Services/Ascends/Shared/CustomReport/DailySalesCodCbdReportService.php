@@ -124,7 +124,7 @@ class DailySalesCodCbdReportService
         $date = $this->parseDate($perDate);
 
         if ($date !== null) {
-            return 'Tanggal '.$date->locale('id')->isoFormat('DD-MMM-YY');
+            return 'Per Tanggal : '.$date->locale('id')->isoFormat('DD-MMM-YY');
         }
 
         $dates = array_values(array_filter(array_column($rows, '_date')));
@@ -136,7 +136,7 @@ class DailySalesCodCbdReportService
         $max = max($dates);
 
         if ($min->isSameDay($max)) {
-            return 'Tanggal '.$min->locale('id')->isoFormat('DD-MMM-YY');
+            return 'Per Tanggal : '.$min->locale('id')->isoFormat('DD-MMM-YY');
         }
 
         return 'Dari '.$min->locale('id')->isoFormat('DD-MMM-YY')

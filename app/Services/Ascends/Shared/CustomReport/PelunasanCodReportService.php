@@ -21,9 +21,10 @@ class PelunasanCodReportService
 
     public function buildReportDataFromXml(string $xmlContents, string $sourceLabel = 'request xml payload', array $filters = []): array
     {
-        $rows = $this->parseRows($xmlContents, $sourceLabel);
+        $parsed = $this->parseRows($xmlContents, $sourceLabel);
+        $rows = $parsed['rows'];
 
-        if ($rows === []) {
+        if ($rows === [] && $parsed['saw_data']) {
             throw new RuntimeException('Data tidak ditemukan pada XML.');
         }
 
@@ -44,7 +45,7 @@ class PelunasanCodReportService
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array{rows: list<array<string, mixed>>, saw_data: bool}
      */
     private function parseRows(string $xmlContents, string $sourceLabel): array
     {
@@ -58,8 +59,17 @@ class PelunasanCodReportService
         }
 
         $rows = [];
+        $sawData = false;
         while ($reader->read()) {
-            if ($reader->nodeType !== XMLReader::ELEMENT || strcasecmp($reader->name, 'Table') !== 0) {
+            if ($reader->nodeType !== XMLReader::ELEMENT) {
+                continue;
+            }
+
+            if ($reader->depth >= 1) {
+                $sawData = true;
+            }
+
+            if (strcasecmp($reader->name, 'Table') !== 0) {
                 continue;
             }
 
@@ -106,7 +116,7 @@ class PelunasanCodReportService
 
         $reader->close();
 
-        return $rows;
+        return ['rows' => $rows, 'saw_data' => $sawData];
     }
 
     private function normalizeDate(string $value): string
@@ -129,11 +139,12 @@ class PelunasanCodReportService
      */
     private function resolvePeriodLabel(array $filters, array $rows): string
     {
-        $perDate = trim((string) ($filters['per_date'] ?? $filters['PerDate'] ?? $filters['tanggal'] ?? ''));
-        $date = $this->parseDate($perDate);
+        foreach (['per_date', 'PerDate', 'Per Tanggal', 'Per_x0020_Tanggal', 'per_tanggal', 'PerTanggal', 'Per_Tanggal', 'tanggal', 'Tanggal'] as $key) {
+            $date = $this->parseDate(trim((string) ($filters[$key] ?? '')));
 
-        if ($date !== null) {
-            return 'Tanggal '.$date->locale('id')->isoFormat('DD-MMM-YY');
+            if ($date !== null) {
+                return 'Per Tanggal : '.$date->locale('id')->isoFormat('DD-MMM-YY');
+            }
         }
 
         $dates = [];
@@ -154,7 +165,7 @@ class PelunasanCodReportService
         $max = max($dates);
 
         return $min->isSameDay($max)
-            ? 'Tanggal '.$min->locale('id')->isoFormat('DD-MMM-YY')
+            ? 'Per Tanggal : '.$min->locale('id')->isoFormat('DD-MMM-YY')
             : 'Dari '.$min->locale('id')->isoFormat('DD-MMM-YY').' s/d '.$max->locale('id')->isoFormat('DD-MMM-YY');
     }
 
@@ -163,6 +174,15 @@ class PelunasanCodReportService
         $value = trim($value);
         if ($value === '') {
             return null;
+        }
+
+        // Tanggal dari Ascend bisa dd/mm/yyyy; Carbon::parse gagal/membacanya sebagai m/d/Y.
+        if (preg_match('#^\d{1,2}/\d{1,2}/\d{4}$#', $value) === 1) {
+            try {
+                return Carbon::createFromFormat('d/m/Y', $value);
+            } catch (Throwable) {
+                return null;
+            }
         }
 
         try {
