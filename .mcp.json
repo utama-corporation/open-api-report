@@ -1,0 +1,22 @@
+{
+	"mcpServers": {
+		"graphify": {
+			"type": "http",
+			"url": "https://api.graphify.com/mcp",
+			"tools": [
+				"*"
+			]
+		},
+		"laravel-boost": {
+			"type": "stdio",
+			"command": "php",
+			"args": [
+				"artisan",
+				"boost:mcp"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

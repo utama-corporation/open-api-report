@@ -168,20 +168,16 @@
 
         $blocks = [];
         foreach ($processList as $process) {
-            if (! is_array($process)) {
+            if (!is_array($process)) {
                 continue;
             }
 
-            $inputTotals = is_array($process['input_totals'] ?? null)
-                ? $process['input_totals']
-                : $emptyTotals;
-            $outputTotals = is_array($process['output_totals'] ?? null)
-                ? $process['output_totals']
-                : $emptyTotals;
+            $inputTotals = is_array($process['input_totals'] ?? null) ? $process['input_totals'] : $emptyTotals;
+            $outputTotals = is_array($process['output_totals'] ?? null) ? $process['output_totals'] : $emptyTotals;
 
             $isSawntimber = ($process['code'] ?? '') === 'ST';
-            $rendemenOutputBasis = $isSawntimber ? ($outputTotals['ton'] ?? 0) : ($outputTotals['kubik'] ?? 0);
-            $rendemenInputBasis = $isSawntimber ? ($inputTotals['ton'] ?? 0) : ($inputTotals['kubik'] ?? 0);
+            $rendemenOutputBasis = $isSawntimber ? $outputTotals['ton'] ?? 0 : $outputTotals['kubik'] ?? 0;
+            $rendemenInputBasis = $isSawntimber ? $inputTotals['ton'] ?? 0 : $inputTotals['kubik'] ?? 0;
 
             $blocks[] = [
                 'code' => (string) ($process['code'] ?? ''),
@@ -251,7 +247,11 @@
             return $lines;
         };
 
-        $estimateRowHeightMm = static function (array $row, bool $showTon) use ($rowHeightMm, $tableWidthMm, $estimateLines): float {
+        $estimateRowHeightMm = static function (array $row, bool $showTon) use (
+            $rowHeightMm,
+            $tableWidthMm,
+            $estimateLines,
+        ): float {
             $widths = $showTon
                 ? ['no_label' => 11.0, 'jenis_kayu' => 23.0, 'no_spk_tujuan' => 14.0]
                 : ['no_label' => 12.0, 'jenis_kayu' => 26.0, 'no_spk_tujuan' => 14.0];
@@ -262,7 +262,7 @@
                 if ($text === '') {
                     continue;
                 }
-                $innerWidthMm = max(4.0, $tableWidthMm * $widthPercent / 100.0 - 2.6);
+                $innerWidthMm = max(4.0, ($tableWidthMm * $widthPercent) / 100.0 - 2.6);
                 $maxChars = max(1, (int) floor($innerWidthMm / 1.55));
                 $lines = max($lines, $estimateLines($text, $maxChars));
             }
@@ -273,8 +273,14 @@
         foreach ($blocks as $block) {
             $leftRemaining = $block['left_rows'];
             $rightRemaining = $block['right_rows'];
-            $leftHeights = array_map(fn (array $row): float => $estimateRowHeightMm($row, $block['show_ton']), $leftRemaining);
-            $rightHeights = array_map(fn (array $row): float => $estimateRowHeightMm($row, $block['show_ton']), $rightRemaining);
+            $leftHeights = array_map(
+                fn(array $row): float => $estimateRowHeightMm($row, $block['show_ton']),
+                $leftRemaining,
+            );
+            $rightHeights = array_map(
+                fn(array $row): float => $estimateRowHeightMm($row, $block['show_ton']),
+                $rightRemaining,
+            );
             $firstChunk = true;
             $leftTotalShown = false;
             $rightTotalShown = false;
@@ -356,8 +362,8 @@
                 $isLastRight = $rightRemaining === [];
                 $completes = $isLastLeft && $isLastRight;
 
-                $showLeftTotal = ! $leftTotalShown && $isLastLeft && ($leftChunk !== [] || $firstChunk);
-                $showRightTotal = ! $rightTotalShown && $isLastRight && ($rightChunk !== [] || $firstChunk);
+                $showLeftTotal = !$leftTotalShown && $isLastLeft && ($leftChunk !== [] || $firstChunk);
+                $showRightTotal = !$rightTotalShown && $isLastRight && ($rightChunk !== [] || $firstChunk);
                 if ($showLeftTotal) {
                     $leftTotalShown = true;
                 }
@@ -379,11 +385,14 @@
                     'rendemen' => $completes ? $block['rendemen'] : null,
                 ];
 
-                $usedHeightMm += $pairOverheadMm + max($leftHeight, $rightHeight) + $sectionGapMm
-                    + ($completes ? $rendemenHeightMm : 0);
+                $usedHeightMm +=
+                    $pairOverheadMm +
+                    max($leftHeight, $rightHeight) +
+                    $sectionGapMm +
+                    ($completes ? $rendemenHeightMm : 0);
                 $firstChunk = false;
 
-                if (! $completes) {
+                if (!$completes) {
                     $flushPage();
                 }
             }
